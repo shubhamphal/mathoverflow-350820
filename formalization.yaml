@@ -1,0 +1,319 @@
+version: "v0.4"
+
+project:
+  name: "mathoverflow-350820"
+  description: >-
+    Lean 4 formalization and companion paper resolving MathOverflow question
+    350820 (Sebastien Palcoux, January 20, 2020) in the affirmative: for every
+    integer n >= 3 there exists a finite-index maximal type II_1 subfactor
+    N <= M with commutative n-dimensional relative commutant, obtained from a
+    general Galois correspondence, H^3-liftable double-product criterion,
+    two-or-continuum intermediate-subfactor dichotomy, Connes clock H^3
+    obstruction examples, and combinatorial bi-indecomposability theory for
+    Popa diagonal subfactors.
+  authors:
+    - "Shubham Milind Phal"
+    - "Gemini (Google DeepMind)"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Shubham Milind Phal"
+
+classification:
+  arxiv:
+    - "math.OA"
+    - "math.GR"
+    - "math.RA"
+    - "math.FA"
+  msc2020:
+    - "46L37"
+    - "16W50"
+    - "20J06"
+    - "46L10"
+    - "46L40"
+    - "47L40"
+
+sources:
+  - title: "Maximal Non-Irreducible Subfactors, Galois Correspondence, and Cohomological Obstructions for Diagonal Subfactors"
+    authors:
+      - "Shubham Milind Phal"
+      - "Gemini (Google DeepMind)"
+    type: "original-proof"
+    location: "paper/mathoverflow_350820.pdf"
+    relationship: "other"
+    note: "Complete affirmative resolution of MathOverflow 350820 for every commutative relative-commutant dimension n >= 3, together with the diagonal Galois correspondence, graded factor structure theorem, general H^3-liftable double-product criterion and two-or-continuum dichotomy, prime-index Connes clock H^3 obstruction characterization, and combinatorial bi-indecomposability criteria, formalized in Lean 4 with companion AMS paper (paper/mathoverflow_350820.tex, paper/mathoverflow_350820.pdf)."
+    license: "Apache-2.0"
+    author_endorsement: "participated"
+  - title: "Is there a non-irreducible maximal subfactor other than two-sided TLJ?"
+    authors:
+      - "Sebastien Palcoux"
+    type: "other"
+    location: "https://mathoverflow.net/questions/350820"
+    relationship: "background"
+    note: "MathOverflow question 350820 (asked January 20, 2020), asking whether there exists a finite-index maximal type II_1 subfactor with nontrivial relative commutant other than depth-1 matrix amplifications and two-sided Temperley-Lieb-Jones subfactors."
+    license: "CC-BY-SA-4.0"
+    author_endorsement: "not-contacted"
+  - title: "Periodic automorphisms of the hyperfinite factor of type II_1"
+    authors:
+      - "A. Connes"
+    type: "paper"
+    location: "Acta Sci. Math. (Szeged) 39 (1977), no. 1--2, 39--66"
+    relationship: "background"
+    note: "Introduces the outer period and H^3(Z / m Z, T) obstruction invariant of periodic automorphisms of type II_1 factors (not assumed; an explicit m-ray star clock factor with outer period m and obstruction exp(2 pi i / m) is constructed from first principles)."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Classification of amenable subfactors of type II"
+    authors:
+      - "S. Popa"
+    id: "https://doi.org/10.1007/BF02392646"
+    type: "paper"
+    location: "Acta Math. 172 (1994), no. 2, 163--255, https://doi.org/10.1007/BF02392646"
+    relationship: "background"
+    note: "Background on locally trivial and diagonal type II_1 subfactors N(Q; alpha) <= M_n(Q) associated with finitely generated groups of outer automorphisms."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+  - title: "Lattices of intermediate subfactors"
+    authors:
+      - "Y. Watatani"
+    id: "https://doi.org/10.1006/jfan.1996.0110"
+    type: "paper"
+    location: "J. Funct. Anal. 140 (1996), no. 2, 312--334, https://doi.org/10.1006/jfan.1996.0110"
+    relationship: "background"
+    note: "Background on finiteness of intermediate-subfactor lattices for irreducible finite-index type II_1 subfactors and uncountable lattices in the non-irreducible regime."
+    license: "unknown"
+    author_endorsement: "not-contacted"
+
+status:
+  completeness: "complete"
+  scope_summary: >-
+    Complete axiom-clean Lean 4 formalization of all 17 exported theorems and
+    40 tactic-free public definitions in namespace Mathoverflow350820 built
+    directly on Mathlib operator-algebra foundations: standard tracial GNS
+    theory and trace-preserving conditional expectations; self-contained
+    Bernoulli outer-action and m-ray star Connes clock type II_1 factors;
+    matrix amplifications and Popa diagonal subfactors of finite Pimsner-Popa
+    index; Galois correspondence with G-graded factor star-subalgebras of
+    M_n(C); Artin-Wedderburn and Clifford-Mackey graded factor classification;
+    general H^3-liftable double-product criterion and two-or-continuum
+    intermediate-subfactor dichotomy; prime characterization of maximal cyclic
+    Connes clock diagonal subfactors; combinatorial bi-indecomposability
+    criteria and asymmetric Sidon families; and realization of commutative
+    relative commutant C^n for every n >= 3, resolving MathOverflow 350820.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+    - "propext"
+    - "Classical.choice"
+    - "Quot.sound"
+
+automation:
+  methods:
+    - method: "agent"
+      models:
+        - "Gemini"
+      framework: "Google DeepMind multi-agent proving harness"
+      tool_setup: >-
+        Autonomous proof discovery, Lean 4 formalization, and iterative
+        compiler verification against Mathlib without external proof repair
+        or unsafe tactics.
+      scope: "Full proof discovery, Lean 4 formalization, and companion paper authoring."
+
+review:
+  status: "self-assessed"
+  reviewers:
+    - "Shubham Milind Phal"
+  notes: >-
+    Verified all 40 public definitions and 17 exported theorem statements
+    against MathOverflow 350820 and paper/mathoverflow_350820.pdf, confirmed
+    strict zero-warning compilation under the Mathlib standard linter set,
+    standard-axiom hygiene (propext, Classical.choice, Quot.sound), and
+    independent kernel checking of Challenge against Solution via comparator,
+    and cross-checked all 32 small-group double-product ratios, combinatorial
+    examples, and bibliography entries.
+
+dependencies:
+  lean: "leanprover/lean4:v4.35.0-rc2"
+  mathlib: "v4.35.0-rc2"
+
+entrypoints:
+  - path: "Mathoverflow350820.lean"
+    description: "Complete self-contained formalization of all 40 public definitions and 17 exported theorems for MathOverflow 350820."
+  - path: "Challenge.lean"
+    description: "Tactic-free public definitions and stubbed statements of all 17 exported theorems."
+  - path: "Solution.lean"
+    description: "Solution module re-exporting Mathoverflow350820 for independent comparator verification."
+
+alignment:
+  fidelity: "exact"
+  definitions:
+    - lean: "Mathoverflow350820.OpLe"
+      source: "Section 2, Mathoverflow350820.lean#L255"
+      note: "Positive-operator Loewner order a <= b on B(H) via positivity of b - a."
+    - lean: "Mathoverflow350820.IsFactor"
+      source: "Section 2, Mathoverflow350820.lean#L260"
+      note: "Factor predicate on a von Neumann algebra M requiring trivial center M cap M' = bot."
+    - lean: "Mathoverflow350820.IsFaithfulNormalTracialState"
+      source: "Section 2, Mathoverflow350820.lean#L266"
+      note: "Faithful normal tracial state tau on a von Neumann algebra M (unital, C-linear, tracial, positive, faithful, and normal on bounded increasing positive nets)."
+    - lean: "Mathoverflow350820.IsII1Factor"
+      source: "Section 2, Mathoverflow350820.lean#L283"
+      note: "Type II_1 factor predicate combining factorhood, infinite C-dimension, and faithfulness/normality of tau."
+    - lean: "Mathoverflow350820.IsTraceConditionalExpectation"
+      source: "Section 2, Mathoverflow350820.lean#L290"
+      note: "Trace-preserving positive conditional expectation E : M -> N (C-linear, star-preserving, idempotent onto N, N-bimodular, positive, and tau-compatible)."
+    - lean: "Mathoverflow350820.HasFinitePimsnerPopaIndex"
+      source: "Section 2, Mathoverflow350820.lean#L300"
+      note: "Finite Pimsner-Popa index predicate via a trace-preserving conditional expectation E and c > 0 with c * x <= E(x) for all x in M_+."
+    - lean: "Mathoverflow350820.relCommutant"
+      source: "Section 2, Mathoverflow350820.lean#L307"
+      note: "Relative commutant N' cap M of N inside M as the meet N.commutant inf M."
+    - lean: "Mathoverflow350820.IsIrreducibleSubfactor"
+      source: "Section 2, Mathoverflow350820.lean#L311"
+      note: "Irreducibility predicate N' cap M = bot (scalar multiples of the identity)."
+    - lean: "Mathoverflow350820.IsCommutativeRelCommutant"
+      source: "Section 2, Mathoverflow350820.lean#L315"
+      note: "Commutativity predicate ab = ba for all a, b in N' cap M."
+    - lean: "Mathoverflow350820.IsMaximalSubfactor"
+      source: "Section 2, Mathoverflow350820.lean#L320"
+      note: "Maximality predicate N < M with every intermediate factor N <= P <= M equal to N or M."
+    - lean: "Mathoverflow350820.StandardTracialData"
+      source: "Section 2, Definition 2.2, Mathoverflow350820.lean#L326"
+      note: "Standard GNS tracial representation data (omega, J) for a type II_1 factor M with cyclic separating trace vector and modular conjugation."
+    - lean: "Mathoverflow350820.StandardTracialData.trace"
+      source: "Section 2, Definition 2.2, Mathoverflow350820.lean#L347"
+      note: "Vector trace x |-> <omega, x omega> induced by standard tracial data on M."
+    - lean: "Mathoverflow350820.VNAAut"
+      source: "Section 2, Mathoverflow350820.lean#L1272"
+      note: "Type of unital star-algebra automorphisms M ~=*_a[C] M of a von Neumann algebra M."
+    - lean: "Mathoverflow350820.IsTracePreservingAut"
+      source: "Section 2, Mathoverflow350820.lean#L1277"
+      note: "Predicate that a star-automorphism alpha of M preserves tau on M."
+    - lean: "Mathoverflow350820.IsInnerAut"
+      source: "Section 2, Mathoverflow350820.lean#L1282"
+      note: "Inner automorphism predicate alpha(x) = u x u* for a unitary u in M."
+    - lean: "Mathoverflow350820.SameOutClass"
+      source: "Section 2, Mathoverflow350820.lean#L1288"
+      note: "Outer equivalence alpha ~_Out beta via a unitary u in M with beta(x) = u alpha(x) u* on M."
+    - lean: "Mathoverflow350820.IsOuterAction"
+      source: "Section 2, Mathoverflow350820.lean#L1296"
+      note: "Trace-preserving outer action of a discrete group G on (M, tau), with alpha_g non-inner for all g != 1."
+    - lean: "Mathoverflow350820.vnaGenerate"
+      source: "Section 4, Mathoverflow350820.lean#L2844"
+      note: "Von Neumann algebra generated by a subset S of B(H) as double commutant of S union S*."
+    - lean: "Mathoverflow350820.MatrixHilbert"
+      source: "Section 4, Mathoverflow350820.lean#L2908"
+      note: "Amplified Hilbert space l^2(Fin n, H) realized via PiLp 2."
+    - lean: "Mathoverflow350820.matProj"
+      source: "Section 4, Mathoverflow350820.lean#L2917"
+      note: "Continuous linear coordinate projection MatrixHilbert H n -> H onto the i-th summand."
+    - lean: "Mathoverflow350820.matIncl"
+      source: "Section 4, Mathoverflow350820.lean#L2922"
+      note: "Continuous linear isometric coordinate inclusion H -> MatrixHilbert H n into the i-th summand."
+    - lean: "Mathoverflow350820.matEntry"
+      source: "Section 4, Mathoverflow350820.lean#L2932"
+      note: "Operator matrix entry T_{i,j} = matProj_i o T o matIncl_j in B(H) for T in B(MatrixHilbert H n)."
+    - lean: "Mathoverflow350820.matOfBlocks"
+      source: "Section 4, Mathoverflow350820.lean#L2937"
+      note: "Block operator on MatrixHilbert H n assembled from an n x n matrix of operators in B(H)."
+    - lean: "Mathoverflow350820.constDiag"
+      source: "Section 4, Mathoverflow350820.lean#L2994"
+      note: "Constant diagonal amplification x |-> diag(x, ..., x) from B(H) into B(MatrixHilbert H n)."
+    - lean: "Mathoverflow350820.scalarMat"
+      source: "Section 4, Mathoverflow350820.lean#L3010"
+      note: "Scalar matrix embedding M_n(C) -> B(MatrixHilbert H n) sending A to A tensor 1_H."
+    - lean: "Mathoverflow350820.vnaCommutantSet"
+      source: "Section 4, Mathoverflow350820.lean#L3076"
+      note: "Von Neumann commutant of a subset S of B(H)."
+    - lean: "Mathoverflow350820.matrixVNA"
+      source: "Section 4, Mathoverflow350820.lean#L3081"
+      note: "Amplified n x n matrix von Neumann algebra M_n(Q) on MatrixHilbert H n with entries in Q."
+    - lean: "Mathoverflow350820.matrixTrace"
+      source: "Section 4, Mathoverflow350820.lean#L3099"
+      note: "Normalized matrix trace (1/n) sum_i tau(T_{i,i}) on M_n(Q)."
+    - lean: "Mathoverflow350820.diagEmbed"
+      source: "Section 4, Mathoverflow350820.lean#L3362"
+      note: "Twisted diagonal embedding x |-> diag(alpha_0(x), ..., alpha_{n-1}(x)) from Q into M_n(Q)."
+    - lean: "Mathoverflow350820.diagonalSubfactor"
+      source: "Section 4, Mathoverflow350820.lean#L3369"
+      note: "Popa diagonal subfactor N(Q; alpha) <= M_n(Q) formed by twisted diagonal matrices over Q."
+    - lean: "Mathoverflow350820.gradedPart"
+      source: "Section 4, Mathoverflow350820.lean#L3600"
+      note: "Homogeneous g-graded matrix subspace M_n(C)_g supported on pairs (i, j) with g_i = g_j * g."
+    - lean: "Mathoverflow350820.IsGradedStarSubalgebra"
+      source: "Section 4, Mathoverflow350820.lean#L3611"
+      note: "Predicate that a unital star-subalgebra B <= M_n(C) decomposes as the sum of B cap M_n(C)_g."
+    - lean: "Mathoverflow350820.IsGradedFactorSubalgebra"
+      source: "Section 4, Mathoverflow350820.lean#L3615"
+      note: "Predicate that B <= M_n(C) is a G-graded unital star-subalgebra with trivial center."
+    - lean: "Mathoverflow350820.gradedOfIntermed"
+      source: "Section 4, Mathoverflow350820.lean#L3620"
+      note: "Graded unital star-subalgebra B_P <= M_n(C) extracted from an intermediate subfactor P via intertwining operators."
+    - lean: "Mathoverflow350820.intermedOfGraded"
+      source: "Section 4, Mathoverflow350820.lean#L3641"
+      note: "Intermediate von Neumann algebra P_B <= M_n(Q) reconstructed from a G-graded unital star-subalgebra B <= M_n(C)."
+    - lean: "Mathoverflow350820.HasDoubleProductFactorization"
+      source: "Section 1, Definition 1.1(1), Mathoverflow350820.lean#L3952"
+      note: "Nontrivial double-product factorization g_{e(s,f,t)} = k_s * f * c_t over Fin m x F x Fin d with |F| >= 2 or 1 < d < n."
+    - lean: "Mathoverflow350820.IsBiIndecomposable"
+      source: "Section 1, Definition 1.1(1), Mathoverflow350820.lean#L3959"
+      note: "Bi-indecomposability predicate asserting nonexistence of a nontrivial double-product factorization of g."
+    - lean: "Mathoverflow350820.IsLiftedCocycleAction"
+      source: "Section 1, Definition 1.1(2), Mathoverflow350820.lean#L3965"
+      note: "H^3-lifted unitary 2-cocycle action (phi, u) of a finite group F on a type II_1 factor (Q, tau)."
+    - lean: "Mathoverflow350820.HasLiftableDoubleProduct"
+      source: "Section 1, Definition 1.1(3), Mathoverflow350820.lean#L3985"
+      note: "Nontrivial H^3-liftable double-product factorization alpha_i ~_Out kappa_s o phi_f o gamma_t over Fin m x F x Fin d."
+    - lean: "Mathoverflow350820.IsAsymmetricSidon"
+      source: "Section 6, Mathoverflow350820.lean#L6357"
+      note: "Asymmetric Sidon predicate requiring distinct ordered ratios g_i * g_j^{-1} for all i != j."
+  statements:
+    - lean: "Mathoverflow350820.bernoulli_ii1_outer_action"
+      source: "Section 1, Theorem 1.4(1) and Section 3, Mathoverflow350820.lean#L2746"
+      note: "Self-contained Bernoulli crossed-product construction of a separable standard type II_1 factor carrying a faithful trace-preserving outer action of any countable discrete group G."
+    - lean: "Mathoverflow350820.connes_clock_factor_properties"
+      source: "Section 1, Theorem 1.4(2) and Section 3, Mathoverflow350820.lean#L2756"
+      note: "Self-contained construction of the m-ray star Connes clock standard type II_1 factor Q_m and trace-preserving automorphism beta_m of exact outer period m with nonvanishing H^3 obstruction gamma = exp(2 pi i / m)."
+    - lean: "Mathoverflow350820.scalarMat_isStarAlgHom"
+      source: "Section 4, Mathoverflow350820.lean#L3037"
+      note: "Unital star-algebra homomorphism laws and injectivity of the scalar matrix embedding M_n(C) -> B(MatrixHilbert H n)."
+    - lean: "Mathoverflow350820.matrixVNA_isII1Factor"
+      source: "Section 4, Mathoverflow350820.lean#L3328"
+      note: "Matrix amplification theorem establishing that (M_n(Q), matrixTrace n tau) is a type II_1 factor for every standard type II_1 factor Q and n >= 1."
+    - lean: "Mathoverflow350820.diagonalSubfactor_basic"
+      source: "Section 1, Theorem 1.2(1) and Section 4, Mathoverflow350820.lean#L3538"
+      note: "Foundational properties of N(Q; alpha) <= M_n(Q): type II_1 subfactor, finite Pimsner-Popa index with sharp constant 1/n^2, and commutative n-dimensional relative commutant C^n for pairwise outer-inequivalent alpha_i."
+    - lean: "Mathoverflow350820.diagonal_galois_correspondence"
+      source: "Section 1, Theorem 1.3(1) and Section 4, Mathoverflow350820.lean#L3881"
+      note: "Order-preserving mutually inverse Galois bijection between intermediate type II_1 subfactors N(Q; alpha) <= P <= M_n(Q) and G-graded factor star-subalgebras of M_n(C) for any outer G-action."
+    - lean: "Mathoverflow350820.graded_factor_structure"
+      source: "Section 1, Theorem 1.3(2) and Section 5, Mathoverflow350820.lean#L4407"
+      note: "Artin-Wedderburn and Clifford-Mackey classification of finite-dimensional G-graded factor star-subalgebras of M_n(C), yielding a nontrivial double-product factorization for every proper intermediate graded factor."
+    - lean: "Mathoverflow350820.general_diagonal_dichotomy"
+      source: "Section 1, Theorem 1.2(2)--(3) and Section 5, Propositions 5.2--5.3, Mathoverflow350820.lean#L5936"
+      note: "General H^3-liftable criterion and two-or-continuum dichotomy for arbitrary diagonal subfactors N(Q; alpha) <= M_n(Q): maximal if and only if alpha has no nontrivial H^3-liftable double-product factorization, and otherwise admitting an injective [0, pi)-family of proper intermediate type II_1 subfactors."
+    - lean: "Mathoverflow350820.diagonal_isMaximal_iff_biIndecomposable"
+      source: "Section 1, Theorem 1.3(3), Mathoverflow350820.lean#L5972"
+      note: "For any outer group action alpha : G -> Aut(Q, tau) and n >= 2, N(Q; alpha_{g_0}, ..., alpha_{g_{n-1}}) <= M_n(Q) is maximal if and only if g is bi-indecomposable."
+    - lean: "Mathoverflow350820.diagonal_intermediate_two_or_continuum"
+      source: "Section 1, Theorem 1.3(3), Mathoverflow350820.lean#L6005"
+      note: "Two-or-continuum dichotomy for outer-action diagonal subfactors: either no proper intermediate subfactor exists or there is an injective [0, pi)-indexed family of proper intermediate type II_1 subfactors."
+    - lean: "Mathoverflow350820.connes_clock_diagonal_isMaximal_iff_prime"
+      source: "Section 1, Theorem 1.4(3) and Section 6, Mathoverflow350820.lean#L6197"
+      note: "For the Connes clock factor (Q_m, beta_m) with m >= 2, the cyclic diagonal subfactor N(Q_m; id, beta_m, ..., beta_m^{m-1}) <= M_m(Q_m) has finite index, commutative m-dimensional relative commutant, and is maximal if and only if m is prime."
+    - lean: "Mathoverflow350820.diagonal_two_biIndecomposable_iff"
+      source: "Section 1, Theorem 1.5(1) and Section 6, Mathoverflow350820.lean#L6240"
+      note: "Two-strand criterion: (g_0, g_1) is bi-indecomposable if and only if g_1 * g_0^{-1} has order different from 1 and 2."
+    - lean: "Mathoverflow350820.diagonal_prime_biIndecomposable_iff"
+      source: "Section 1, Theorem 1.5(2) and Section 6, Mathoverflow350820.lean#L6293"
+      note: "Prime-strand criterion: for prime p, (g_0, ..., g_{p-1}) is bi-indecomposable if and only if the entries are pairwise distinct and do not form a single left coset of an order-p subgroup."
+    - lean: "Mathoverflow350820.biIndecomposable_of_asymmetricSidon"
+      source: "Section 1, Theorem 1.5(4) and Section 6, Mathoverflow350820.lean#L6360"
+      note: "Asymmetric Sidon sufficiency criterion: every n-tuple (n >= 1) satisfying (g_{a_1})^{-1} g_{a_2} = (g_{b_1})^{-1} g_{b_2} -> a_1 = a_2 or a_1 = b_1 is bi-indecomposable."
+    - lean: "Mathoverflow350820.composite_and_small_group_phenomena"
+      source: "Section 1, Theorem 1.5(3) and Section 6, Mathoverflow350820.lean#L6426"
+      note: "Composite-index and small-group phenomena: bi-indecomposability of (0, 1, 2, 4) and non-bi-indecomposability of (0, 1, 2, 3) in Z, bi-indecomposability of (0, 1, 2) in Z / 4 Z and (1, (0 1), (0 2)) in S_3, and universal non-bi-indecomposability of injective (p - 1)-tuples in Z / p Z for every prime p >= 5."
+    - lean: "Mathoverflow350820.infinite_family_maximal_nonirreducible_subfactors"
+      source: "Section 1, Theorem 1.5(5) and Section 6, Mathoverflow350820.lean#L6548"
+      note: "For every integer n >= 3, existence of a finite-index maximal type II_1 subfactor N <= M with commutative relative commutant N' cap M of exact C-dimension n."
+    - lean: "Mathoverflow350820.mathoverflow_350820"
+      source: "Section 1, Theorem 1.5(5) and Section 6, Mathoverflow350820.lean#L6569"
+      note: "Affirmative resolution of MathOverflow 350820: existence of a finite-index maximal type II_1 subfactor N <= M with commutative relative commutant of C-dimension strictly greater than 2."

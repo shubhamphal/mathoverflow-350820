@@ -1,0 +1,29 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Mathoverflow350820.bernoulli_ii1_outer_action",
+    "Mathoverflow350820.connes_clock_factor_properties",
+    "Mathoverflow350820.scalarMat_isStarAlgHom",
+    "Mathoverflow350820.matrixVNA_isII1Factor",
+    "Mathoverflow350820.diagonalSubfactor_basic",
+    "Mathoverflow350820.diagonal_galois_correspondence",
+    "Mathoverflow350820.graded_factor_structure",
+    "Mathoverflow350820.general_diagonal_dichotomy",
+    "Mathoverflow350820.diagonal_isMaximal_iff_biIndecomposable",
+    "Mathoverflow350820.diagonal_intermediate_two_or_continuum",
+    "Mathoverflow350820.connes_clock_diagonal_isMaximal_iff_prime",
+    "Mathoverflow350820.diagonal_two_biIndecomposable_iff",
+    "Mathoverflow350820.diagonal_prime_biIndecomposable_iff",
+    "Mathoverflow350820.biIndecomposable_of_asymmetricSidon",
+    "Mathoverflow350820.composite_and_small_group_phenomena",
+    "Mathoverflow350820.infinite_family_maximal_nonirreducible_subfactors",
+    "Mathoverflow350820.mathoverflow_350820"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}

@@ -1,0 +1,671 @@
+\documentclass[11pt,reqno]{amsart}
+
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{array}
+\usepackage{booktabs}
+\raggedbottom
+\usepackage{enumitem}
+\usepackage{microtype}
+\usepackage[hidelinks,bookmarks=false]{hyperref}
+
+\setlength{\textwidth}{6.0in}
+\setlength{\textheight}{8.5in}
+\calclayout
+\emergencystretch=1.5em
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\leandecl}[1]{{\def\_{\textunderscore\allowbreak}\texttt{\small #1}}}
+
+\begin{document}
+
+\title[Maximal Non-Irreducible and Diagonal Subfactors]{Maximal Non-Irreducible Subfactors, Galois Correspondence, and Cohomological Obstructions for Diagonal Subfactors}
+
+\author{Shubham Milind Phal}
+\author{Gemini (Google DeepMind)}
+
+\subjclass[2020]{Primary 46L37; Secondary 16W50, 20J06, 46L10, 46L40, 47L40}
+\keywords{maximal subfactor, non-irreducible subfactor, diagonal subfactor, type II1 factor, intermediate subfactor lattice, Galois correspondence, graded Artin--Wedderburn theory, Connes obstruction, twisted group von Neumann algebra, Lean 4 formalization}
+
+\begin{abstract}
+A finite-index subfactor $N \subseteq M$ is \emph{irreducible} if its relative commutant $N' \cap M$ equals $\mathbb{C} \cdot 1$ and \emph{maximal} if the only intermediate subfactors $N \subseteq P \subseteq M$ are $N$ and $M$. Aside from the trivial depth-$1$ matrix amplifications $Q \subseteq M_p(Q)$ for prime $p$ (where $N' \cap M = M_p(\mathbb{C})$ is noncommutative) and the two-sided Temperley--Lieb--Jones subfactors of principal graphs $A_\infty^{(1)}$ and $A_{2m-1}^{(1)}$ (where $N' \cap M \cong \mathbb{C}^2$ for $m \ge 3$), Sebastien Palcoux (2020) asked whether there exists a non-irreducible maximal subfactor.
+
+We answer this question in the affirmative and develop a complete intermediate-subfactor, maximality, and cardinality theory for Popa diagonal subfactors $N(Q; \alpha_0, \dots, \alpha_{n-1}) \subseteq M_n(Q)$ of Jones index $n^2$ over an arbitrary standard type $\mathrm{II}_1$ factor $(Q, \tau)$ ($n \ge 2$). First, for any trace-preserving automorphisms $\alpha_0, \dots, \alpha_{n-1} \in \mathrm{Aut}(Q, \tau)$ with outer classes $g_i = [\alpha_i] \in \mathrm{Out}(Q, \tau)$, we prove that $N(Q; \alpha) \subseteq M_n(Q)$ is maximal if and only if the tuple $g$ admits no nontrivial double-product multiset factorization $g_{e(s, f, t)} = k_s f c_t$ over $\{0, \dots, m-1\} \times F \times \{0, \dots, d-1\}$ ($m |F| d = n$, with $|F| \ge 2$ or $1 < d < n$) in which $F \le \mathrm{Out}(Q, \tau)$ is a finite subgroup of vanishing Connes $3$-cocycle obstruction in $H^3(F, \mathbb{T})$; moreover, whenever $N(Q; \alpha) \subseteq M_n(Q)$ is not maximal, its lattice of intermediate type $\mathrm{II}_1$ subfactors contains an explicit injective $[0, \pi)$-continuum, yielding a universal two-or-continuum dichotomy without assuming irreducibility or outer group liftability. Second, when $\alpha_i = \rho(g_i)$ arises from a strictly outer action $\rho : G \to \mathrm{Aut}(Q, \tau)$ of an arbitrary group $G$, we establish a complete Galois lattice isomorphism between all intermediate von Neumann subalgebras and all unital $G$-graded $*$-subalgebras of $M_n(\mathbb{C})$, classify all graded factor subalgebras via graded Artin--Wedderburn theory, and characterize maximality purely combinatorially by \emph{bi-indecomposability} of $g$. Third, from twisted discrete group von Neumann algebras we construct unconditionally (a) a Bernoulli type $\mathrm{II}_1$ factor with a strictly outer action of any group $G$, and (b) for every $m \ge 2$, an $m$-ray star clock type $\mathrm{II}_1$ factor $(R_m, \beta_m, u_0)$ of outer period $m$ with $\beta_m^m = \mathrm{Ad}(u_0)$ and $\beta_m(u_0) = e^{2\pi i / m} u_0$, proving that the cyclic diagonal subfactor $N(R_m; \mathrm{id}, \beta_m, \dots, \beta_m^{m-1}) \subseteq M_m(R_m)$ is maximal if and only if $m$ is prime, whereas its untwisted $\mathbb{Z}/m\mathbb{Z}$ counterpart is never maximal for any $m \ge 2$. Fourth, we analyze the $n = 2$, prime-$p$, torsion-free, composite-$n$, and asymmetric Sidon regimes and produce for every $n \ge 3$ concrete finite-depth finite-index maximal non-irreducible type $\mathrm{II}_1$ subfactors with commutative relative commutant $N' \cap M \cong \mathbb{C}^n$ (starting at index $9$ over $\mathbb{Z}/4\mathbb{Z}$, $S_3$, $\mathbb{Z}$, and the obstructed $\mathbb{Z}/3\mathbb{Z}$-kernel). Every definition, lemma, and theorem is formally verified from first principles in Lean 4 using only five Mathlib imports.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+\subsection{Background and problem statement}
+
+Since Jones's discovery of index quantization~\cite{jones1983} and the foundational work of Pimsner and Popa~\cite{pimsnerpopa1986} and Popa~\cite{popa1990,popa1994}, the structure of the lattice $\mathcal{L}(N \subseteq M)$ of intermediate subfactors of a finite-index type $\mathrm{II}_1$ subfactor $N \subseteq M$ has been a central theme in operator algebras~\cite{bakshi2019,bisch1994,bischhaagerup1996,grossmanjones2007,teruyawatatani1997,watatani1996}. By a fundamental theorem of Watatani~\cite{watatani1996} (see also Popa's correspondence approach and Teruya--Watatani~\cite{teruyawatatani1997}, and Bakshi--Das--Liu--Ren~\cite{bakshi2019} for the angle rigidity proof), whenever a finite-index type $\mathrm{II}_1$ subfactor $N \subseteq M$ is \emph{irreducible}---that is, $N' \cap M = \mathbb{C} \cdot 1$---the lattice $\mathcal{L}(N \subseteq M)$ is necessarily finite. By contrast, as Watatani~\cite{watatani1996} and Teruya--Watatani~\cite{teruyawatatani1997} demonstrated on group-subgroup and tensor-product inclusions, once irreducibility is dropped $\mathcal{L}(N \subseteq M)$ can be uncountable; conversely, Grossman and Jones~\cite{grossmanjones2007} and Bisch~\cite{bisch1994} analyzed rigid configurations of intermediate subfactors via biprojections and commuting squares.
+
+A proper subfactor $N < M$ is called \emph{maximal} if $\mathcal{L}(N \subseteq M) = \{N, M\}$, meaning that every intermediate von Neumann subalgebra $N \le P \le M$ that is a factor equals either $N$ or $M$ (when $[M : N]$ is prime, every index-$p$ subfactor is automatically maximal, whereas at composite index maximality imposes severe algebraic constraints). Two familiar sources of non-irreducible maximal subfactors arise immediately:
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \emph{Depth-$1$ tensor amplifications:} for a type $\mathrm{II}_1$ factor $Q$ and an integer $n \ge 2$, the unital inclusion $Q \otimes 1_n \subseteq M_n(Q) \cong Q \otimes M_n(\mathbb{C})$ of index $n^2$ has noncommutative relative commutant $1_Q \otimes M_n(\mathbb{C}) \cong M_n(\mathbb{C})$, and its intermediate subfactors correspond to unital $*$-subfactors of $M_n(\mathbb{C})$, so $Q \otimes 1_n \subseteq M_n(Q)$ is maximal if and only if $n$ is prime.
+\item \emph{Two-sided Temperley--Lieb--Jones subfactors:} as recalled by Sebastien Palcoux~\cite{palcoux2020}, the affine Temperley--Lieb--Jones subfactors of principal graphs $A_\infty^{(1)}$ and $A_{2m-1}^{(1)}$ (realizable at index $4$ as $2$-strand diagonal subfactors $N(Q; \mathrm{id}, \alpha) \subseteq M_2(Q)$ for $\alpha \in \mathrm{Aut}(Q)$ of outer period $\infty$ or $m$) are non-irreducible with commutative $2$-dimensional relative commutant $N' \cap M \cong \mathbb{C}^2$ when $\alpha$ is outer, and maximal whenever the outer period $m$ differs from $2$ (at $m = 2$, corresponding to $A_3^{(1)}$, the crossed-product subfactor sits strictly in between; indeed a continuum of conjugate copies arises inside $M_2(Q)$).
+\end{enumerate}
+In January 2020, Sebastien Palcoux~\cite{palcoux2020} asked whether there exists a non-irreducible maximal subfactor other than the two-sided Temperley--Lieb--Jones families (and, as noted in Noah Snyder's comment on~\cite{palcoux2020} and Sebastien Palcoux's clarification, genuinely distinct from depth-$1$ tensor amplifications---in particular, a finite-index maximal type $\mathrm{II}_1$ subfactor $N \subseteq M$ whose relative commutant $N' \cap M$ is commutative of finite complex dimension $\dim_{\mathbb{C}}(N' \cap M) > 2$).
+
+The natural arena bridging the $2$-strand affine $A^{(1)}$ subfactors, group-action symmetries~\cite{connes1976,connes1977,jones1980,kallman1969}, and Bisch--Haagerup compositions~\cite{bischhaagerup1996} is the class of \emph{Popa diagonal subfactors}~\cite{bischdasghosh2010,popa1990,popa1994}. Given a type $\mathrm{II}_1$ factor $(Q, \tau)$, an integer $n \ge 2$, and trace-preserving $*$-automorphisms $\alpha_0, \dots, \alpha_{n-1} \in \mathrm{Aut}(Q, \tau)$, one equips the $n \times n$ matrix amplification $M = M_n(Q)$ with its normalized trace $\tau_n(X) = \frac{1}{n} \sum_{i=0}^{n-1} \tau(X_{ii})$ and embeds $Q$ diagonally as
+
+\[
+N = N(Q; \alpha_0, \dots, \alpha_{n-1}) := \bigl\{\mathrm{diag}\bigl(\alpha_0(x), \dots, \alpha_{n-1}(x)\bigr) : x \in Q\bigr\} \subseteq M_n(Q).
+\]
+Then $[M : N] = n^2$ (with optimal Pimsner--Popa constant $c = n^{-2}$~\cite{pimsnerpopa1986}), and by Kallman's free-action theorem~\cite{kallman1969}, whenever $\alpha_0, \dots, \alpha_{n-1}$ represent pairwise distinct classes in $\mathrm{Out}(Q, \tau) = \mathrm{Aut}(Q, \tau) / \mathrm{Inn}(Q)$, the relative commutant is precisely the diagonal scalar algebra
+
+\[
+N' \cap M = \bigl\{\mathrm{diag}(\lambda_0, \dots, \lambda_{n-1}) \otimes 1_Q : \lambda \in \mathbb{C}^n\bigr\} \cong \mathbb{C}^n,
+\]
+which is commutative of exact complex dimension $n$ (so $\dim_{\mathbb{C}}(N' \cap M) \ge 3$ for all $n \ge 3$, separating $N \subseteq M$ from every depth-$1$ tensor amplification and every $2$-strand $A^{(1)}$ subfactor). Note that for $n = 3$, this gives Jones index $9$ with $N' \cap M \cong \mathbb{C}^3$ (for comparison, the standard planar algebra of diagonal subfactors is governed by the group generated by the differences $g_i^{-1} g_j$ together with its Connes $3$-cocycle~\cite{bischdasghosh2010,popa1994}).
+
+Determining \emph{which} Popa diagonal subfactors $N(Q; \alpha_0, \dots, \alpha_{n-1}) \subseteq M_n(Q)$ are maximal turns out to reveal an exact interplay between three phenomena: (i) non-abelian multiplicative decompositions of finite subsets and multisets in groups, (ii) graded Artin--Wedderburn decompositions of finite-dimensional graded $C^*$-algebras, and (iii) the Connes cohomological obstruction in $H^3(F, \mathbb{T})$~\cite{connes1977,jones1980} for finite outer kernels $F \le \mathrm{Out}(Q, \tau)$, together with a sharp cardinality jump directly from $2$ intermediate subfactors to a continuum $2^{\aleph_0}$.
+
+\subsection{Main results}
+
+Throughout the paper, a von Neumann algebra $M \subseteq \mathcal{B}(\mathcal{H})$ is a \emph{factor} if $\mathcal{H} \ne \{0\}$ and $M \cap M' = \mathbb{C} \cdot 1$, and a \emph{type $\mathrm{II}_1$ factor} (with respect to $\tau : \mathcal{B}(\mathcal{H}) \to \mathbb{C}$) if $M$ is infinite-dimensional over $\mathbb{C}$ and $\tau|_M$ is a faithful normal normalized tracial state. We say that $(M, \tau)$ is in \emph{standard tracial form} if $\tau(x) = \langle \Omega, x \Omega \rangle$ for a cyclic unit vector $\Omega \in \mathcal{H}$ equipped with a conjugate-linear isometric involution $J : \mathcal{H} \to \mathcal{H}$ satisfying $J(x \Omega) = x^* \Omega$ and $J x J y = y J x J$ for all $x, y \in M$ (every type $\mathrm{II}_1$ factor is spatially isomorphic to one in standard tracial form via its GNS representation). Two automorphisms $\alpha, \beta \in \mathrm{Aut}(Q)$ have the \emph{same outer class} (written $\alpha \sim_{\mathrm{Out}} \beta$) if there exists a unitary $u \in \mathcal{U}(Q)$ such that $\alpha(x) = u \beta(x) u^*$ for all $x \in Q$.
+
+\begin{definition}[Double-product factorization, bi-indecomposability, and $H^3$-liftability]
+\leavevmode
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item Let $G$ be a group and $g = (g_0, \dots, g_{n-1}) : \{0, \dots, n-1\} \to G$. We say that $g$ admits a nontrivial \emph{double-product factorization} if there exist integers $m, d \ge 0$, a finite subgroup $F \le G$, tuples $k : \{0, \dots, m-1\} \to G$ and $c : \{0, \dots, d-1\} \to G$, and a bijection $e : \{0, \dots, m-1\} \times F \times \{0, \dots, d-1\} \to \{0, \dots, n-1\}$ such that
+
+\[
+|F| \ge 2 \quad \text{or} \quad 1 < d < n, \qquad g_{e(s, f, t)} = k_s f c_t \quad \text{for all } s, f, t.
+\]
+
+We call $g$ \emph{bi-indecomposable} if it admits no nontrivial double-product factorization.
+
+\item Let $(Q, \tau)$ be a type $\mathrm{II}_1$ factor and $F$ a group. A \emph{lifted outer cocycle action} of $F$ on $(Q, \tau)$ is a pair $(\varphi, u)$ with $\varphi : F \to \mathrm{Aut}(Q, \tau)$ and $u : F \times F \to \mathcal{U}(Q)$ such that $\varphi_1 = \mathrm{id}_Q$, $\varphi_f \notin \mathrm{Inn}(Q)$ for $f \ne 1$, $u(1, f) = u(f, 1) = 1$, $\varphi_{f_1} \circ \varphi_{f_2} = \mathrm{Ad}(u(f_1, f_2)) \circ \varphi_{f_1 f_2}$, and
+\[
+\varphi_{f_1}\bigl(u(f_2, f_3)\bigr) \, u(f_1, f_2 f_3) = u(f_1, f_2) \, u(f_1 f_2, f_3) \qquad (f_1, f_2, f_3 \in F).
+\]
+
+Equivalently, $f \mapsto [\varphi_f]$ is an injective homomorphism $F \hookrightarrow \mathrm{Out}(Q, \tau)$ whose Connes $3$-cocycle obstruction in $H^3(F, \mathbb{T})$ vanishes~\cite{connes1977,jones1980}.
+
+\item A tuple $\alpha = (\alpha_0, \dots, \alpha_{n-1})$ in $\mathrm{Aut}(Q, \tau)$ admits a nontrivial \emph{$H^3$-liftable double-product factorization} if there exist $m, d \ge 0$, a finite group $F$, a lifted outer cocycle action $(\varphi, u)$ of $F$ on $(Q, \tau)$, tuples $\kappa : \{0, \dots, m-1\} \to \mathrm{Aut}(Q, \tau)$ and $\gamma : \{0, \dots, d-1\} \to \mathrm{Aut}(Q, \tau)$, and a bijection $e : \{0, \dots, m-1\} \times F \times \{0, \dots, d-1\} \xrightarrow{\sim} \{0, \dots, n-1\}$ such that $|F| \ge 2$ or $1 < d < n$, and $\alpha_{e(s, f, t)} \sim_{\mathrm{Out}} \kappa_s \circ \varphi_f \circ \gamma_t$ for all $s, f, t$.
+\end{enumerate}
+\end{definition}
+
+Our first main theorem gives the complete necessary and sufficient criterion for maximality of an arbitrary Popa diagonal subfactor (including repeated outer classes and non-liftable outer kernels) together with a sharp universal cardinality dichotomy.
+
+\begin{theorem}[General maximality criterion and two-or-continuum dichotomy]
+Let $(Q, \tau)$ be a standard type $\mathrm{II}_1$ factor, $n \ge 2$, and $\alpha_0, \dots, \alpha_{n-1} \in \mathrm{Aut}(Q, \tau)$. Set $N = N(Q; \alpha)$ and $M = M_n(Q)$ with normalized trace $\tau_n$.
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item Both $(N, \tau_n)$ and $(M, \tau_n)$ are type $\mathrm{II}_1$ factors, and $N \subseteq M$ has finite Pimsner--Popa index with conditional expectation $E_N(X) = \mathrm{diag}_i\bigl(\frac{1}{n} \sum_{l=0}^{n-1} \alpha_i(\alpha_l^{-1}(X_{ll}))\bigr)$ satisfying $E_N(X) \ge n^{-2} X$ for all $X \in M_+$. Whenever $\alpha_i \not\sim_{\mathrm{Out}} \alpha_j$ for $i \ne j$, the relative commutant $N' \cap M$ is the algebra of scalar diagonal matrices, which is commutative of complex dimension $n$ (hence $N \subseteq M$ is non-irreducible).
+\item The subfactor $N \subseteq M$ is maximal if and only if $\alpha$ admits no nontrivial $H^3$-liftable double-product factorization.
+\item Either $N \subseteq M$ is maximal (so $\mathcal{L}(N \subseteq M) = \{N, M\}$ has cardinality $2$) or there exists an injective family $\theta \mapsto P_\theta$ indexed by $\theta \in [0, \pi)$ such that each $P_\theta$ is a proper intermediate type $\mathrm{II}_1$ subfactor $N < P_\theta < M$ (so $|\mathcal{L}(N \subseteq M)| \ge 2^{\aleph_0}$).
+\end{enumerate}
+\end{theorem}
+
+When $\alpha_i = \rho(g_i)$ arises from a strictly outer action $\rho : G \to \mathrm{Aut}(Q, \tau)$ of an arbitrary discrete group $G$ (meaning $\rho_1 = \mathrm{id}_Q$, $\rho_{g_1 g_2} = \rho_{g_1} \circ \rho_{g_2}$, and $\rho_g \notin \mathrm{Inn}(Q)$ for $g \ne 1$), we classify the entire lattice of intermediate von Neumann subalgebras (factors and non-factors alike). For $g : \{0, \dots, n-1\} \to G$ and $\gamma \in G$, define the homogeneous projection $\Pi_\gamma : M_n(\mathbb{C}) \to M_n(\mathbb{C})$ by $(\Pi_\gamma C)_{ij} = C_{ij}$ if $g_i^{-1} g_j = \gamma$ and $0$ otherwise. Call a unital $*$-subalgebra $A \subseteq M_n(\mathbb{C})$ \emph{$g$-graded} if $\Pi_\gamma(A) \subseteq A$ for all $\gamma \in G$, and a \emph{$g$-graded factor subalgebra} if in addition $Z(A) \cap \Pi_1(A) = \mathbb{C} \cdot I_n$.
+
+\begin{theorem}[Galois correspondence, graded Artin--Wedderburn theorem, and bi-indecomposability]
+Let $(Q, \tau)$ be a standard type $\mathrm{II}_1$ factor, $\rho : G \to \mathrm{Aut}(Q, \tau)$ a strictly outer action of a group $G$, $n \ge 1$, and $g : \{0, \dots, n-1\} \to G$. Set $N = N(Q; \rho \circ g)$ and $M = M_n(Q)$.
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item The maps $P \mapsto A(P) := \{C \in M_n(\mathbb{C}) : C \otimes 1_Q \in P\}$ and $A \mapsto P(A) := (N \cup (A \otimes 1_Q))''$ are mutually inverse order-preserving bijections between all intermediate von Neumann subalgebras $N \le P \le M$ and all unital $g$-graded $*$-subalgebras $A \subseteq M_n(\mathbb{C})$. For every $g$-graded $A$,
+\end{enumerate}
+\end{theorem}
+
+\[
+N' \cap P(A) = \Pi_1(A) \otimes 1_Q, \qquad P(A)' \cap M = \bigl(A' \cap \Pi_1(M_n(\mathbb{C}))\bigr) \otimes 1_Q,
+\]
+
+\emph{and $P(A)$ is a factor if and only if $A$ is a $g$-graded factor subalgebra (note that $A$ itself need not have trivial center, as $P(A)$ has center $(Z(A) \cap \Pi_1(A)) \otimes 1_Q$).}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \emph{Every $g$-graded factor subalgebra $A \subseteq M_n(\mathbb{C})$ admits integers $m, d \ge 1$, a finite subgroup $F \le G$, a normalized $2$-cocycle $\omega : F \times F \to \mathbb{T}$ (so that $A \cong M_d(\mathbb{C}) \otimes \mathbb{C}_\omega[F]$ as a $G$-graded $*$-algebra), and a factorization $g_{e(s, f, t)} = k_s f c_t$ over $\{0, \dots, m-1\} \times F \times \{0, \dots, d-1\}$ with $\dim_{\mathbb{C}} A = d^2 |F|$ (and Jones indices $[P(A) : N] = d^2 |F|$ and $[M : P(A)] = m^2 |F|$).}
+\item \emph{For $n \ge 2$, the subfactor $N(Q; \rho \circ g) \subseteq M_n(Q)$ is maximal if and only if $g$ is bi-indecomposable, and otherwise admits an injective $[0, \pi)$-continuum of proper intermediate type $\mathrm{II}_1$ subfactors.}
+\end{enumerate}
+To show both that the cohomological condition in Theorem~1.2(2) is genuinely indispensable and that all ambient factors exist unconditionally (without external existence assumptions), we construct two families of concrete type $\mathrm{II}_1$ factors via twisted discrete group von Neumann algebras $L_\sigma(\Gamma)$~\cite{connes1977,kleppner1962}.
+
+\begin{theorem}[Unconditional Bernoulli actions and Connes $H^3$ obstruction dichotomy]
+\leavevmode
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item For every group $G$, there exists a concrete standard type $\mathrm{II}_1$ factor $(R_G, \tau)$ equipped with a strictly outer action $\rho : G \to \mathrm{Aut}(R_G, \tau)$ (realized as the noncommutative Bernoulli shift on the infinite-tensor-product CAR and Pauli twisted group factor $L_\sigma\bigl(\bigoplus_{\mathbb{N} \times G} (\mathbb{Z}/2\mathbb{Z})^2\bigr)$, which is hyperfinite whenever $G$ is countable).
+\item For every integer $m \ge 2$, there exists a concrete standard (separable hyperfinite) type $\mathrm{II}_1$ factor $(R_m, \tau)$ equipped with $\beta_m \in \mathrm{Aut}(R_m, \tau)$ and $u_0 \in \mathcal{U}(R_m)$ such that $\beta_m^j \notin \mathrm{Inn}(R_m)$ for $1 \le j < m$, $\beta_m^m = \mathrm{Ad}(u_0)$, and $\beta_m(u_0) = e^{2\pi i / m} u_0$ (realized on an $m$-ray star clock twisted group factor over $\bigoplus_{V_m} \mathbb{Z}/m\mathbb{Z}$).
+\item For every $m \ge 2$, the cyclic diagonal subfactor $N_m := N(R_m; \mathrm{id}, \beta_m, \dots, \beta_m^{m-1}) \subseteq M_m(R_m)$ has finite Pimsner--Popa index ($m^2$) and commutative $m$-dimensional relative commutant $N_m' \cap M_m \cong \mathbb{C}^m$, is maximal if and only if $m$ is prime, and admits an injective $[0, \pi)$-continuum of proper intermediate type $\mathrm{II}_1$ subfactors whenever $m$ is composite. By contrast, for $G = \mathbb{Z}/m\mathbb{Z}$ with untwisted Bernoulli action $\rho$, the cyclic diagonal subfactor $N(R_G; \rho(0), \dots, \rho(m-1)) \subseteq M_m(R_G)$ has the same index $m^2$ and relative commutant $\mathbb{C}^m$, yet is never maximal for any $m \ge 2$ and always admits an injective $[0, \pi)$-continuum of proper intermediate type $\mathrm{II}_1$ subfactors.
+\end{enumerate}
+\end{theorem}
+
+Notice that at every odd prime $m = p \ge 3$, Theorem~1.4(3) already yields a hyperfinite finite-index maximal non-irreducible subfactor $N_p \subseteq M_p(R_p)$ of index $p^2$ and $N_p' \cap M_p \cong \mathbb{C}^p$ whose outer classes form the \emph{entire} cyclic subgroup $\mathbb{Z}/p\mathbb{Z} \le \mathrm{Out}(R_p)$, stabilized solely by the nontrivial Connes obstruction $\gamma(\beta_p) = e^{2\pi i / p} \ne 1$. In the obstruction-free regime of Theorem~1.3(3), we obtain comprehensive structural consequences and an infinite family attaining \emph{every} relative-commutant dimension $n \ge 3$ (not merely primes).
+
+\begin{theorem}[Special regimes, infinite maximal family, and resolution of Palcoux's question]
+\leavevmode
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item ($n = 2$ regime.) For any $g \in G \setminus \{1\}$, the pair $(1, g)$ is bi-indecomposable if and only if $g^2 \ne 1$ (recovering maximality of $A_{2m-1}^{(1)}$ for $m \ge 3$ and $A_\infty^{(1)}$, and non-maximality of $A_3^{(1)}$ at $m = 2$).
+\item (Prime-$p$ and torsion-free regime.) For any prime $p$ and injective $g : \{0, \dots, p-1\} \to G$, $g$ is bi-indecomposable if and only if $\{g_0, \dots, g_{p-1}\}$ is not a single left coset $k_0 F$ of an order-$p$ subgroup $F \le G$. In particular, if $G$ has no element of order $p$ (for instance if $G$ is torsion-free, or finite with $p \nmid |G|$), then every injective $p$-tuple in $G$ yields a maximal subfactor of index $p^2$ with $N' \cap M \cong \mathbb{C}^p$.
+\item (Composite-$n$ and small-group phenomena.) In $\mathbb{Z}$, $(0, 1, 2, 4)$ is bi-indecomposable (giving a maximal infinite-depth subfactor of index $16$ with $N' \cap M \cong \mathbb{C}^4$), whereas $(0, 1, 2, 3) = \{0, 2\} + \{0, 1\}$ is decomposable; in $\mathbb{Z}/4\mathbb{Z}$, $(0, 1, 2)$ is bi-indecomposable (minimal finite-group order at index $9$); in the non-abelian symmetric group $S_3$, $(\mathrm{id}, (0\,1), (0\,2))$ is bi-indecomposable (even though its non-identity entries have order $2$); and for every prime $p \ge 5$, every injective $(p-1)$-tuple in $\mathbb{Z}/p\mathbb{Z}$ fails to be bi-indecomposable.
+\item (Asymmetric Sidon criterion and realization of every $n \ge 3$.) Call $g : \{0, \dots, n-1\} \to G$ asymmetric Sidon if $g_{a_1}^{-1} g_{a_2} = g_{b_1}^{-1} g_{b_2}$ implies $a_1 = a_2$ or $a_1 = b_1$. Every asymmetric Sidon tuple ($n \ge 1$) is bi-indecomposable. Applying this to $g_i = 2^i - 1 \bmod 2^n$ in $G = \mathbb{Z}/2^n\mathbb{Z}$ on the Bernoulli factor $R_G$ produces, for every integer $n \ge 3$, a concrete finite-depth finite-index maximal non-irreducible type $\mathrm{II}_1$ subfactor $N \subseteq M$ (of Jones index $n^2$) whose relative commutant $N' \cap M$ is commutative of exact complex dimension $n > 2$. In particular, taking $n = 3$ answers Palcoux's question~\cite{palcoux2020} affirmatively.
+\end{enumerate}
+\end{theorem}
+
+Remark on the role of the $F = \{1\}$ factorizations: in Theorem~1.5(3), the tuple $(0, 1, 2, 3)$ in the torsion-free group $\mathbb{Z}$ has no nontrivial finite subgroups at all, yet $N(R_{\mathbb{Z}}; 0, 1, 2, 3) \subseteq M_4(R_{\mathbb{Z}})$ admits a continuum of intermediate subfactors $P_\theta$ arising from the unital graded matrix subalgebras $I_2 \otimes M_2(\mathbb{C}) \cong M_2(\mathbb{C})$ (after conjugating the off-diagonal phases by $\mathrm{diag}(1, 1, e^{i\theta}, e^{i\theta})$). Likewise, in $\mathbb{Z}/p\mathbb{Z}$ for prime $p \ge 5$, no proper subgroup divides $p - 1$, yet every $(p-1)$-element subset omits a single element $a_0$ and factors as $\{a_0 + 1, a_0 + 1 + \frac{p-1}{2}\} + \{0, 1, \dots, \frac{p-3}{2}\}$ with $m = 2$, $|F| = 1$, and $d = \frac{p-1}{2} \in (1, p-1)$. Conversely, the tuple $(0, 1, 2, 4)$ in $\mathbb{Z}$ cannot factor as $K + C$ with $|K| = |C| = 2$ by a parity invariant ($\sum (k_s + c_t) = 2(k_0 + k_1 + c_0 + c_1)$ is even while $0 + 1 + 2 + 4 = 7$ is odd), giving an index-$16$ maximal subfactor with $N' \cap M \cong \mathbb{C}^4$.
+
+\subsection{Organization of the paper}
+
+Section~2 develops the self-contained von Neumann algebraic foundations for standard tracial factors, Takesaki's conditional expectation~\cite{takesaki1972}, and Kallman's free-action lemma~\cite{kallman1969}. Section~3 establishes Kleppner's factoriality criterion~\cite{kleppner1962} and outer-automorphism criterion for twisted group von Neumann algebras and proves Theorem~1.4(1)--(2). Section~4 develops matrix amplifications, Popa diagonal subfactors, the Pimsner--Popa bound $c = n^{-2}$, and the Galois correspondence (Theorems~1.2(1) and 1.3(1)). Section~5 establishes the graded Artin--Wedderburn structure theorem, the $[0, \pi)$-continuum construction, and the general $H^3$-liftable maximality theorem (Theorems~1.2(2)--(3) and 1.3(2)--(3)). Section~6 proves the Connes $H^3$ obstruction theorem (Theorem~1.4(3)), the special-regime and infinite-family theorems (Theorem~1.5), and a small-group census, and Section~7 summarizes the Lean 4 formalization.
+
+\section{Standard Tracial von Neumann Algebras, Conditional Expectations, and Kallman's Lemma}
+
+Let $\mathcal{H}$ be a complex Hilbert space (with inner product $\langle \cdot, \cdot \rangle$ conjugate-linear in the first variable and linear in the second) and $M \subseteq \mathcal{B}(\mathcal{H})$ a von Neumann algebra, so that $M = M''$ by the bicommutant theorem. For $a, b \in \mathcal{B}(\mathcal{H})$ we write $a \le b$ (\leandecl{OpLe a b}) if $b - a$ is positive, i.e., self-adjoint with $\langle \xi, (b - a)\xi \rangle \ge 0$ for all $\xi \in \mathcal{H}$. A functional $\tau : \mathcal{B}(\mathcal{H}) \to \mathbb{C}$ is a \emph{faithful normal normalized tracial state} on $M$ if $\tau(1) = 1$, $\tau|_M$ is $\mathbb{C}$-linear, $\tau(a b) = \tau(b a)$ for $a, b \in M$, $\tau(a^* a) \in [0, \infty)$ with $\tau(a^* a) = 0 \implies a = 0$ for $a \in M$, and for every nonempty upward-directed family $S \subseteq M_+$ having $a \in M_+$ as its least upper bound in $M$, one has $\sup_{b \in S} \mathrm{Re}\,\tau(b) = \mathrm{Re}\,\tau(a)$.
+
+We record the standard operator-algebraic toolkit in $M$, proved directly without spectral-measure prerequisites.
+
+\begin{lemma}[Vigier monotone convergence, positive square roots, and polar decomposition in $M$]
+Let $M \subseteq \mathcal{B}(\mathcal{H})$ be a von Neumann algebra.
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item Every nonempty upward-directed family $S \subseteq M_+$ bounded above by $a \in \mathcal{B}(\mathcal{H})$ converges in the strong operator topology to a positive operator $b_0 \in M_+$ that is the least upper bound of $S$ in $\mathcal{B}(\mathcal{H})$ (using the generalized Cauchy--Schwarz bound $\|T \xi\|^4 \le \|T\|^3 \langle \xi, T \xi \rangle$ for $T \ge 0$).
+\item Every $a \in M_+$ admits a positive square root $s \in M_+$ with $s^2 = a$, commuting with every operator that commutes with $a$ (obtained when $\|a\| \le 1$ as the monotone strong limit of the polynomial iteration $s_0 = 0$, $s_{k+1} = s_k + \frac{1}{2}((a - s_k^2))$ rewritten via $t_k = 1 - s_k$: $t_0 = 1$, $t_{k+1} = \frac{1}{2}(1 - a + t_k^2) \in M_+$).
+\item Every $x \in M$ admits a polar decomposition $x = u |x|$ with $|x| = (x^* x)^{1/2} \in M_+$ and a partial isometry $u \in M$ satisfying $\|u\| \le 1$ and $u^* u |x| = |x|$ (extending $u(|x|\xi) := x\xi$ isometrically from $\overline{\mathrm{ran}(|x|)}$ and setting $u = 0$ on $\mathrm{ran}(|x|)^\perp$; since every unitary $w \in M'$ commutes with $x$ and $|x|$, it preserves $\mathrm{ran}(|x|)$ and commutes with $u$, so $u \in M'' = M$).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+All three parts follow from bicommutant closure $M = M''$: for (1), if $z \in M'$ commutes with every $b \in S$, passing to the strong limit gives $b_0 z = z b_0$; for (2), when $0 \le c := 1 - a \le 1$, induction shows $0 \le t_{k+1} \le t_k \le 1$, each $t_k$ is a polynomial in $c$ (hence lies in $M$ and commutes with $\{a\}'$), and $s_k = 1 - t_k$ increases strongly to $s \in M_+$ satisfying $1 - s = \frac{1}{2}(1 - a + (1 - s)^2)$, i.e., $s^2 = a$; scaling by $\|a\|$ handles general $a \in M_+$. For (3), $\|x\xi\|^2 = \langle \xi, x^* x \xi \rangle = \||x|\xi\|^2$ yields a well-defined contraction $u \in \mathcal{B}(\mathcal{H})$ vanishing on $(\mathrm{ran}|x|)^\perp$ with $u|x| = x$, and for every $z \in M'$, $z$ and $z^*$ commute with both $x$ and $|x|$ (by (2)), so $z$ leaves both $\overline{\mathrm{ran}|x|}$ and $(\mathrm{ran}|x|)^\perp$ invariant and satisfies $u z = z u$, whence $u \in M'' = M$.
+\end{proof}
+
+\begin{definition}[Standard tracial data]
+A \emph{standard tracial datum} $D = (\Omega, J)$ on a von Neumann algebra $M \subseteq \mathcal{B}(\mathcal{H})$ consists of a unit vector $\Omega \in \mathcal{H}$ and a conjugate-linear isometry $J : \mathcal{H} \to \mathcal{H}$ such that: (i) $\langle \Omega, a b \Omega \rangle = \langle \Omega, b a \Omega \rangle$ for all $a, b \in M$; (ii) $J^2 = \mathrm{id}_{\mathcal{H}}$; (iii) $J(a \Omega) = a^* \Omega$ for all $a \in M$; (iv) $J a J b = b J a J$ for all $a, b \in M$; and (v) $M \Omega$ is dense in $\mathcal{H}$. Its associated trace is $\tau_D(x) := \langle \Omega, x \Omega \rangle$.
+\end{definition}
+
+\begin{proposition}[Faithful normal trace and Takesaki conditional expectation~\cite{takesaki1972}]
+Let $D = (\Omega, J)$ be a standard tracial datum on $M \subseteq \mathcal{B}(\mathcal{H})$.
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item The vector $\Omega$ is separating for $M$, and $\tau_D$ is a faithful normal normalized tracial state on $M$.
+\item For every von Neumann subalgebra $P \le M$, there exists a map $E : \mathcal{B}(\mathcal{H}) \to \mathcal{B}(\mathcal{H})$ such that $E(M) \subseteq P$, $E(y) = y$ for all $y \in P$, $\tau_D(E(x) y) = \tau_D(x y)$ for all $x \in M$ and $y \in P$, $E(x) \in P_+$ for all $x \in M_+$, and $E(a x b) = a E(x) b$ for all $a, b \in P$ and $x \in M$. Moreover, $E|_M$ is uniquely determined and $\mathbb{C}$-linear (indeed $E(x)\Omega = e_P(x\Omega)$, where $e_P$ is the orthogonal projection onto $\overline{P\Omega}$).
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) If $a \in M$ and $a\Omega = 0$, then for every $b \in M$, $a(J b J \Omega) = J b J(a\Omega) = 0$; since $J b J \Omega = J(b\Omega) = b^*\Omega$ is dense in $\mathcal{H}$, $a = 0$. Positivity and faithfulness follow from $\tau_D(a^* a) = \|a\Omega\|^2$. If $S \subseteq M_+$ is nonempty, upward-directed, and has $a \in M_+$ as least upper bound in $M$, Lemma~2.1(1) gives $b_0 \in M_+$ with $b \le b_0 \le a$ for all $b \in S$ and $b \to b_0$ strongly; minimality of $a$ gives $a \le b_0$, hence $b_0 = a$, and $\langle \Omega, b \Omega \rangle \to \langle \Omega, a \Omega \rangle$ gives $\sup_{b \in S} \mathrm{Re}\,\tau_D(b) = \mathrm{Re}\,\tau_D(a)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item First observe that for any von Neumann subalgebra $P \le M$, the unit-ball orbit $B_1(P)\Omega = \{y\Omega : y \in P,\, \|y\| \le 1\}$ is norm-closed in $\mathcal{H}$: if $y_k \in B_1(P)$ and $y_k\Omega \to \zeta$, then for every $z \in P'$ the map $z\Omega \mapsto \lim_k y_k(z\Omega) = \lim_k z(y_k\Omega) = z\zeta$ sits inside a bounded operator $y \in P$ defined first on the dense subspace $(J M J)\Omega = M\Omega$ via $y(J m J \Omega) := J m J \zeta$ (since $\|J m J \zeta\| = \lim_k \|J m J y_k \Omega\| = \lim_k \|y_k J m J \Omega\| \le \|J m J \Omega\|$), extending to a contraction $y \in \mathcal{B}(\mathcal{H})$ that commutes with $P'$ (by weak-operator convergence $\langle \xi, y_k \eta \rangle \to \langle \xi, y \eta \rangle$ checked against the dense subspace $M\Omega$) and satisfies $y \in P'' = P$, $\|y\| \le 1$, and $y\Omega = \zeta$.
+\end{enumerate}
+Next, for $x \in B_1(M)$, let $e_P$ be the orthogonal projection onto $K_P = \overline{P\Omega}$. We verify $e_P(x\Omega) \in B_1(P)\Omega$ by $L^1$--$L^\infty$ trace polar duality: for any $b \in P$, writing $b = u r$ with $r = |b| \in P_+$ and $u \in B_1(P)$ by Lemma~2.1(3) and $r = s^2$ with $s \in P_+$ by Lemma~2.1(2), Cauchy--Schwarz and traciality give
+
+\[
+|\langle b\Omega, x\Omega \rangle| = |\tau_D(r u^* x)| = |\tau_D(s u^* x s)| = |\langle s\Omega, u^* x s\Omega \rangle| \le \|u^* x\| \|s\Omega\|^2 \le \|x\| \tau_D(r) \le \tau_D(r).
+\]
+Now let $\zeta := e_P(x\Omega)$ and let $\eta \in B_1(P)\Omega$ be the Hilbert-space projection of $\zeta$ onto the nonempty closed convex set $B_1(P)\Omega$, so that $\mathrm{Re}\langle \zeta - \eta, w - \eta \rangle \le 0$ for every $w \in B_1(P)\Omega$. Choosing $b_k \in P$ with $b_k\Omega \to \zeta - \eta$ (as $\zeta - \eta \in K_P$) and polar decompositions $b_k = u_k r_k$ in $P$ (so $u_k\Omega \in B_1(P)\Omega$), we obtain $\mathrm{Re}\langle b_k\Omega, \zeta \rangle = \mathrm{Re}\langle b_k\Omega, x\Omega \rangle \le \tau_D(r_k) = \mathrm{Re}\langle b_k\Omega, u_k\Omega \rangle$, and therefore $\mathrm{Re}\langle b_k\Omega, \zeta - \eta \rangle \le \mathrm{Re}\langle b_k\Omega, u_k\Omega - \eta \rangle \le \mathrm{Re}\langle \zeta - \eta, u_k\Omega - \eta \rangle + 2\|b_k\Omega - (\zeta - \eta)\| \le 2\|b_k\Omega - (\zeta - \eta)\|$ since $\|u_k\Omega\|, \|\eta\| \le 1$; letting $k \to \infty$ yields $\|\zeta - \eta\|^2 \le 0$, so $\zeta = \eta \in B_1(P)\Omega$. Thus for every $x \in M$, scaling to $B_1(M)$ produces a unique $E(x) \in P$ with $E(x)\Omega = e_P(x\Omega)$ (and we set $E(x) = 0$ for $x \notin M$).
+
+Uniqueness via (1) immediately yields $E(y) = y$ for $y \in P$, $\mathbb{C}$-linearity, and $\tau_D(E(x) y) = \langle y^*\Omega, e_P(x\Omega) \rangle = \langle y^*\Omega, x\Omega \rangle = \tau_D(x y)$ for $y \in P$ (since $y^*\Omega \in K_P$). Since $J$ fixes $K_P$ (as $J(y\Omega) = y^*\Omega \in K_P$), $J$ commutes with $e_P$, giving $E(x^*) = E(x)^*$. For $a, b \in P$, both $a$ and $J b^* J$ preserve $K_P$ and their adjoints also preserve $K_P$, so they commute with $e_P$, giving $E(a x b)\Omega = e_P(a J b^* J x\Omega) = a J b^* J e_P(x\Omega) = (a E(x) b)\Omega$, hence $E(a x b) = a E(x) b$. Finally, if $x \in M_+$, then $E(x) \in P$ is self-adjoint and satisfies $\langle y\Omega, E(x) y\Omega \rangle = \tau_D(y^* E(x) y) = \tau_D(E(y^* x y)) = \tau_D(y^* x y) = \langle y\Omega, x y\Omega \rangle \ge 0$ for all $y \in P$. Writing $|E(x)| = (E(x)^2)^{1/2} \in P_+$ and setting $a_- := \frac{1}{2}(|E(x)| - E(x)) \in P_+$, one checks $a_- E(x) a_- = -a_-^3$ (since $|E(x)|$ commutes with $E(x)$ and $|E(x)|^2 = E(x)^2$), so $0 \le \tau_D(a_- E(x) a_-) = -\tau_D(a_-^3) \le 0$; as $a_-^2 = |E(x)| a_-$ and $a_-^4 = a_- a_-^3$, this forces $\tau_D(a_-^4) = 0$, hence $a_-^2 = 0$, $a_- = 0$, and $E(x) = |E(x)| \in P_+$.
+\end{proof}
+
+We also use the following spatial-implementation and intertwining lemmas.
+
+\begin{lemma}[Spatial implementation and Kallman's intertwining lemma~\cite{kallman1969}]
+Let $M \subseteq \mathcal{B}(\mathcal{H})$ be a von Neumann algebra.
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item If $D = (\Omega, J)$ is a standard tracial datum on $M$ and $\alpha \in \mathrm{Aut}(M)$ preserves $\tau_D$, then $U(x\Omega) := \alpha(x)\Omega$ ($x \in M$) extends uniquely to a unitary operator $U \in \mathcal{U}(\mathcal{H})$ such that $\alpha(x) = U x U^*$ for all $x \in M$.
+\item (Kallman~\cite{kallman1969}.) If $M$ is a factor, $\beta \in \mathrm{Aut}(M)$ is not inner, and $y \in M$ satisfies $x y = y \beta(x)$ for all $x \in M$, then $y = 0$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) For $x \in M$, $\|\alpha(x)\Omega\|^2 = \tau_D(\alpha(x^* x)) = \tau_D(x^* x) = \|x\Omega\|^2$, so $U$ is well defined and isometric on the dense subspace $M\Omega$, extending by completeness to an isometry $U \in \mathcal{B}(\mathcal{H})$ whose two-sided inverse comes from $\alpha^{-1}$. For $x, z \in M$, $U x U^*(\alpha(z)\Omega) = U(x z\Omega) = \alpha(x)\alpha(z)\Omega$, so $\alpha(x) = U x U^*$ by density of $M\Omega$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item For every $x \in M$, taking adjoints of $x^* y = y \beta(x^*)$ gives $y^* x = \beta(x) y^*$. Hence $x (y y^*) = y \beta(x) y^* = (y y^*) x$, so $y y^* \in M \cap M' = \mathbb{C} \cdot 1$; similarly $\beta(x) (y^* y) = y^* x y = (y^* y) \beta(x)$, and surjectivity of $\beta$ gives $y^* y \in M \cap M' = \mathbb{C} \cdot 1$. Thus $y y^* = c_1 \cdot 1$ and $y^* y = c_2 \cdot 1$, and taking norms via $\|y^* y\| = \|y y^*\| = \|y\|^2$ (and positivity of $y^* y, y y^*$) yields $c_1 = c_2 = \|y\|^2$. If $y \ne 0$, then $u := \|y\|^{-1} y^* \in M$ is unitary and satisfies $u x u^* = \|y\|^{-2} y^* x y = \|y\|^{-2} \beta(x) y^* y = \beta(x)$ for all $x \in M$, contradicting $\beta \notin \mathrm{Inn}(M)$.
+\end{enumerate}
+\end{proof}
+
+\section{Twisted Group Factors, Bernoulli Actions, and Connes Clock Factors}
+
+To construct both arbitrary strictly outer group actions and periodic automorphisms with prescribed nontrivial Connes obstruction in a completely uniform manner, let $\Gamma$ be a discrete additive abelian group and let $\sigma : \Gamma \times \Gamma \to \mathbb{T} = \{z \in \mathbb{C} : |z| = 1\}$ be a normalized $2$-cocycle:
+
+\[
+\sigma(0, b) = \sigma(a, 0) = 1, \qquad \sigma(a, b) \sigma(a + b, c) = \sigma(a, b + c) \sigma(b, c) \qquad (a, b, c \in \Gamma).
+\]
+Its antisymmetrized bicharacter is $\chi_\sigma(b, a) := \sigma(b, a) \overline{\sigma(a, b)} \in \mathbb{T}$. On the Hilbert space $\ell^2(\Gamma)$ with canonical orthonormal basis $\{\delta_x : x \in \Gamma\}$ and vacuum vector $\Omega = \delta_0$, define the left and right $\sigma$-twisted regular unitaries $\lambda_\sigma(a), \rho_\sigma(a) \in \mathcal{U}(\ell^2(\Gamma))$ ($a \in \Gamma$) and the conjugate-linear isometric involution $J_\sigma$ by
+
+\[
+\bigl(\lambda_\sigma(a)\xi\bigr)(x) = \sigma(a, x - a)\,\xi(x - a), \qquad \bigl(\rho_\sigma(a)\xi\bigr)(x) = \sigma(x - a, a)\,\xi(x - a),
+\]
+\[
+(J_\sigma \xi)(x) = \overline{\sigma(x, -x)}\,\overline{\xi(-x)}.
+\]
+Direct cocycle algebra gives $\lambda_\sigma(a)\lambda_\sigma(b) = \sigma(a, b)\lambda_\sigma(a + b)$, $\lambda_\sigma(a)^* = \overline{\sigma(a, -a)}\lambda_\sigma(-a)$, $\lambda_\sigma(b)\lambda_\sigma(a)\lambda_\sigma(b)^* = \chi_\sigma(b, a)\lambda_\sigma(a)$, mutual commutativity $\lambda_\sigma(a)\rho_\sigma(b) = \rho_\sigma(b)\lambda_\sigma(a)$, and $J_\sigma \lambda_\sigma(a) J_\sigma = \rho_\sigma(a)^*$ (with $\sigma(x, -x) = \sigma(-x, x)$ from the cocycle identity on $(x, -x, x)$). Define the \emph{twisted group von Neumann algebra} $L_\sigma(\Gamma) := \{\lambda_\sigma(a) : a \in \Gamma\}'' \subseteq \mathcal{B}(\ell^2(\Gamma))$.
+
+\begin{proposition}[Kleppner factoriality~\cite{kleppner1962} and outer-automorphism criterion for $L_\sigma(\Gamma)$]
+Let $\Gamma$ be an infinite discrete abelian group and $\sigma : \Gamma \times \Gamma \to \mathbb{T}$ a normalized $2$-cocycle.
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item The pair $(\Omega, J_\sigma)$ is a standard tracial datum on $L_\sigma(\Gamma)$ (with $\rho_\sigma(b) \in L_\sigma(\Gamma)'$ for all $b \in \Gamma$ and Fourier coefficients $(T\Omega)(a) = \langle \lambda_\sigma(a)\Omega, T\Omega \rangle$ for all $T \in L_\sigma(\Gamma)$). If $\chi_\sigma$ is nondegenerate---meaning that for every $a \in \Gamma \setminus \{0\}$ there exists $b \in \Gamma$ with $\chi_\sigma(b, a) \ne 1$---then $(L_\sigma(\Gamma), \tau_\Omega)$ is a type $\mathrm{II}_1$ factor.
+\item Let $\theta \in \mathrm{Aut}(\Gamma)$ and $\eta : \Gamma \to \mathbb{T}$ be a character ($\eta(a + b) = \eta(a)\eta(b)$) such that $\sigma(\theta(a), \theta(b)) = \sigma(a, b)$ for all $a, b \in \Gamma$. Then the weighted permutation unitary $(U\xi)(x) = \eta(\theta^{-1}(x))\xi(\theta^{-1}(x))$ satisfies $U \lambda_\sigma(a) U^* = \eta(a)\lambda_\sigma(\theta(a))$ and induces a $\tau_\Omega$-preserving automorphism $\alpha_{\theta, \eta}(T) = U T U^*$ of $L_\sigma(\Gamma)$.
+\item Suppose that for every finite subset $S \subseteq \Gamma$ there exists $a \in \Gamma$ such that $(S + a) \cap (S + \theta(a)) = \emptyset$. Then $\alpha_{\theta, \eta}$ is not inner in $L_\sigma(\Gamma)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) Since $\rho_\sigma(b)$ commutes with every $\lambda_\sigma(a)$ and $\lambda_\sigma(a)^*$, $\rho_\sigma(b) \in L_\sigma(\Gamma)'$. Using $\langle J_\sigma \xi, J_\sigma \eta \rangle = \langle \eta, \xi \rangle$ and $\lambda_\sigma(a)\Omega = \rho_\sigma(a)\Omega = \delta_a$, for $T \in L_\sigma(\Gamma)$ one finds $\langle \delta_a, J_\sigma(T\Omega) \rangle = \langle T\Omega, \rho_\sigma(a)^*\Omega \rangle = \langle T\rho_\sigma(a)\Omega, \Omega \rangle = \langle \delta_a, T^*\Omega \rangle$, whence $J_\sigma(T\Omega) = T^*\Omega$. Consequently $\tau_\Omega(A B) = \langle A^*\Omega, B\Omega \rangle = \langle J_\sigma(A\Omega), J_\sigma(B^*\Omega) \rangle = \langle B^*\Omega, A\Omega \rangle = \tau_\Omega(B A)$, and on every basis vector $\delta_c = \lambda_\sigma(c)\Omega$ both $J_\sigma A J_\sigma B \delta_c$ and $B J_\sigma A J_\sigma \delta_c$ equal $B \lambda_\sigma(c) A^* \Omega$, extending by continuity to all of $\ell^2(\Gamma)$. Infinite-dimensionality of $L_\sigma(\Gamma)$ follows from linear independence of $\{\lambda_\sigma(a) : a \in \Gamma\}$ (evaluated at $\Omega$). Finally, if $z \in L_\sigma(\Gamma) \cap L_\sigma(\Gamma)'$ and $a \in \Gamma \setminus \{0\}$, pick $b \in \Gamma$ with $\chi_\sigma(b, a) \ne 1$. Since $\lambda_\sigma(b) z \lambda_\sigma(b)^* = z$, computing $\langle \lambda_\sigma(a)\Omega, z\Omega \rangle = \langle \lambda_\sigma(b)^* \lambda_\sigma(a) \lambda_\sigma(b)\Omega, z\Omega \rangle = \overline{\chi_\sigma(-b, a)} \langle \lambda_\sigma(a)\Omega, z\Omega \rangle$ and noting $\chi_\sigma(-b, a)\chi_\sigma(b, a) = 1$ (so $\chi_\sigma(-b, a) \ne 1$) forces $(z\Omega)(a) = 0$ for all $a \ne 0$. Thus $z\Omega = (z\Omega)(0)\Omega$, and separatingness (Proposition~2.3(1)) yields $z = (z\Omega)(0) \cdot 1$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item Direct evaluation on basis vectors shows that $U \lambda_\sigma(a) U^* = \eta(a)\lambda_\sigma(\theta(a))$ and $U^* \lambda_\sigma(a) U = \overline{\eta(\theta^{-1}(a))}\lambda_\sigma(\theta^{-1}(a))$, so conjugation by $U$ preserves $L_\sigma(\Gamma)'$ and hence $L_\sigma(\Gamma) = L_\sigma(\Gamma)''$, and $U\Omega = \Omega$ gives $\tau_\Omega(U T U^*) = \tau_\Omega(T)$.
+\item Suppose for contradiction that $\alpha_{\theta, \eta} = \mathrm{Ad}(W)$ for a unitary $W \in \mathcal{U}(L_\sigma(\Gamma))$. Then $\|W\Omega\| = 1$ and $W \lambda_\sigma(a) = \eta(a)\lambda_\sigma(\theta(a)) W$ for all $a \in \Gamma$. Choose a finite set $S \subseteq \Gamma$ such that $\|W\Omega - \xi_S\| < \frac{1}{5}$, where $\xi_S = \sum_{s \in S} (W\Omega)(s)\delta_s = W_S\Omega$ with $W_S = \sum_{s \in S} (W\Omega)(s)\lambda_\sigma(s) \in L_\sigma(\Gamma)$; then $\|\xi_S\| > \frac{4}{5}$. Pick $a \in \Gamma$ with $(S + a) \cap (S + \theta(a)) = \emptyset$. Using $T \lambda_\sigma(a)\Omega = T \rho_\sigma(a)\Omega = \rho_\sigma(a)(T\Omega)$ for every $T \in L_\sigma(\Gamma)$ (so $\|(W - W_S)\lambda_\sigma(a)\Omega\| = \|\rho_\sigma(a)(W\Omega - \xi_S)\| \le \|W\Omega - \xi_S\| < \frac{1}{5}$), the identity $(W \lambda_\sigma(a) - \eta(a)\lambda_\sigma(\theta(a))W)\Omega = 0$ implies
+\end{enumerate}
+\[
+\bigl\|\eta(a)\lambda_\sigma(\theta(a))\xi_S - \rho_\sigma(a)\xi_S\bigr\| \le \|\eta(a)\lambda_\sigma(\theta(a))(\xi_S - W\Omega)\| + \|(W - W_S)\lambda_\sigma(a)\Omega\| < \tfrac{2}{5}.
+\]
+However, $\eta(a)\lambda_\sigma(\theta(a))\xi_S$ is supported on $S + \theta(a)$ while $\rho_\sigma(a)\xi_S$ is supported on $S + a$, which are disjoint; by Pythagoras,
+
+\[
+\bigl\|\eta(a)\lambda_\sigma(\theta(a))\xi_S - \rho_\sigma(a)\xi_S\bigr\|^2 = \|\xi_S\|^2 + \|\xi_S\|^2 = 2\|\xi_S\|^2 \ge 2 \cdot \tfrac{16}{25} = \tfrac{32}{25} > \tfrac{4}{25},
+\]
+a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.4(1)--(2)]
+{\raggedright (\leandecl{bernoulli\_ii1\_outer\_action}, \leandecl{connes\_clock\_factor\_properties}).\par}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item Given any group $G$, set $\Gamma_G := \bigoplus_{i \in \mathbb{N} \times G} (\mathbb{Z}/2\mathbb{Z} \times \mathbb{Z}/2\mathbb{Z})$ (the finitely supported functions $\mathbb{N} \times G \to (\mathbb{Z}/2\mathbb{Z})^2$), which is an infinite abelian group (since $\mathbb{N}$ is infinite), and define the Pauli/CAR $2$-cocycle
+\end{enumerate}
+\[
+\sigma_G(a, b) := (-1)^{\sum_{i \in \mathbb{N} \times G} \mathrm{val}(a_i^{(1)} b_i^{(2)})} \in \{\pm 1\} \subseteq \mathbb{T},
+\]
+where $\mathrm{val} : \mathbb{Z}/2\mathbb{Z} \to \{0, 1\}$. Since $\sigma_G$ is bi-additive (as $(-1)^{\mathrm{val}(u + v)} = (-1)^{\mathrm{val}(u)}(-1)^{\mathrm{val}(v)}$), it is automatically a normalized $2$-cocycle. Its commutator is the symplectic pairing $\chi_{\sigma_G}(b, a) = (-1)^{\sum_i \mathrm{val}(b_i^{(1)} a_i^{(2)} + a_i^{(1)} b_i^{(2)})}$: if $a \ne 0$, pick $i_0$ with $a_{i_0} \ne (0, 0)$ and choose $b$ supported at $i_0$ with value $(1, 0)$ if $a_{i_0}^{(2)} \ne 0$ and $(0, 1)$ otherwise; then $\chi_{\sigma_G}(b, a) = -1 \ne 1$. By Proposition~3.1(1), $R_G := L_{\sigma_G}(\Gamma_G)$ is a standard type $\mathrm{II}_1$ factor. For $g \in G$, left shift $\theta_g$ on the index coordinate $(k, h) \mapsto (k, g h)$ preserves $\sigma_G$ and satisfies $\theta_1 = \mathrm{id}$ and $\theta_{g_1 g_2} = \theta_{g_1} \circ \theta_{g_2}$, inducing a $\tau_\Omega$-preserving action $\rho_g := \alpha_{\theta_g, 1}$ on $R_G$. If $g \ne 1$ and $S \subseteq \Gamma_G$ is finite, choose $K \in \mathbb{N}$ strictly exceeding every first coordinate occurring in $\bigcup_{s \in S} \mathrm{supp}(s)$ and let $a \in \Gamma_G$ be the single-site element at $(K, 1)$ with value $(1, 0)$. Then $\theta_g(a)$ is supported at $(K, g) \ne (K, 1)$, so for any $s_1, s_2 \in S$, $(s_1 + a)(K, 1) = (1, 0) \ne (0, 0) = (s_2 + \theta_g(a))(K, 1)$, proving $(S + a) \cap (S + \theta_g(a)) = \emptyset$. By Proposition~3.1(3), $\rho_g \notin \mathrm{Inn}(R_G)$ for all $g \ne 1$.
+
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item Fix $m \ge 2$ and let $\zeta_m = e^{2\pi i / m}$. Define the $m$-ray star graph vertex set
+\end{enumerate}
+\[
+V_m := \{\star\} \sqcup \bigl((\mathbb{Z}/m\mathbb{Z}) \times \mathbb{N}\bigr),
+\]
+with hub $\star$ connected to the $m$ ray roots $(j, 0)$ ($j \in \mathbb{Z}/m\mathbb{Z}$) and consecutive ray edges between $(j, k)$ and $(j, k + 1)$ for $k \in \mathbb{N}$. Let $\Gamma_m := \bigoplus_{v \in V_m} \mathbb{Z}/m\mathbb{Z}$ and define the upper-triangular bilinear form $B_m : V_m \times V_m \to \mathbb{Z}/m\mathbb{Z}$ by $B_m(\star, (j, 0)) = 1$, $B_m((j, k), (j, k + 1)) = 1$ (for $k \in \mathbb{N}$), and $B_m(u, v) = 0$ otherwise. Then
+
+\[
+\sigma_m(a, b) := \zeta_m^{\mathrm{val}\bigl(\sum_{u, v \in V_m} a(u) b(v) B_m(u, v)\bigr)}
+\]
+is a bi-additive normalized $2$-cocycle whose skew-symmetric adjacency commutator is $\chi_{\sigma_m}(\mathbf{1}_w, a) = \zeta_m^{\mathrm{val}(\sum_v a(v)(B_m(w, v) - B_m(v, w)))}$. To verify nondegeneracy, take $a \in \Gamma_m \setminus \{0\}$: if $a$ has nonempty ray support, choose a ray vertex $(j_0, k_0) \in \mathrm{supp}(a)$ of maximum depth $k_0$, and test against $w = (j_0, k_0 + 1)$, whose sole neighbor in $\mathrm{supp}(a)$ is $(j_0, k_0)$ (since $k_0 + 2 > k_0$), giving $\chi_{\sigma_m}(\mathbf{1}_w, a) = \zeta_m^{\mathrm{val}(-a(j_0, k_0))} \ne 1$; if $a$ vanishes on all rays, then $a(\star) \ne 0$, and testing against $w = (0, 0)$ gives $\chi_{\sigma_m}(\mathbf{1}_w, a) = \zeta_m^{\mathrm{val}(-a(\star))} \ne 1$. By Proposition~3.1(1), $R_m := L_{\sigma_m}(\Gamma_m)$ is a standard type $\mathrm{II}_1$ factor (and it is hyperfinite as the inductive limit of the finite-dimensional twisted group algebras on the truncated stars $\{\star\} \cup (\mathbb{Z}/m\mathbb{Z} \times \{0, \dots, K\})$).
+
+Define the ray-rotation automorphism $\theta \in \mathrm{Aut}(\Gamma_m)$ fixing $\star$ and sending $(j, k) \mapsto (j + 1, k)$ (so $\theta$ preserves $B_m$ and $\sigma_m$, with $\theta^m = \mathrm{id}$), and define the character $\eta : \Gamma_m \to \mathbb{T}$ by
+
+\[
+\eta(a) := \zeta_m^{\mathrm{val}\bigl(a(\star) + a(0, 0)\bigr)}.
+\]
+Let $\beta_m := \alpha_{\theta, \eta} \in \mathrm{Aut}(R_m, \tau_\Omega)$ via Proposition~3.1(2), and let $u_0 := \lambda_{\sigma_m}(\mathbf{1}_\star) \in \mathcal{U}(R_m)$ be the hub generator. The three Connes clock identities now fall out directly:
+
+\begin{itemize}[leftmargin=2.0em]
+\item \emph{Connes phase $\beta_m(u_0) = \zeta_m u_0$:} since $\theta(\mathbf{1}_\star) = \mathbf{1}_\star$ and $\eta(\mathbf{1}_\star) = \zeta_m^1 = \zeta_m$, we have $\beta_m(u_0) = \eta(\mathbf{1}_\star)\lambda_{\sigma_m}(\theta(\mathbf{1}_\star)) = \zeta_m u_0$.
+\item \emph{Period-$m$ relation $\beta_m^m = \mathrm{Ad}(u_0)$:} iterating $\beta_m(\lambda_{\sigma_m}(a)) = \eta(a)\lambda_{\sigma_m}(\theta(a))$ yields $\beta_m^m(\lambda_{\sigma_m}(a)) = \bigl(\prod_{r=0}^{m-1} \eta(\theta^r(a))\bigr)\lambda_{\sigma_m}(\theta^m(a))$. Here $\theta^m(a) = a$, and
+\end{itemize}
+\[
+\prod_{r=0}^{m-1} \eta(\theta^r(a)) = \zeta_m^{\mathrm{val}\bigl(m \cdot a(\star) + \sum_{r=0}^{m-1} a(-r, 0)\bigr)} = \zeta_m^{\mathrm{val}\bigl(\sum_{j \in \mathbb{Z}/m\mathbb{Z}} a(j, 0)\bigr)} = \chi_{\sigma_m}(\mathbf{1}_\star, a),
+\]
+
+because $m \cdot a(\star) = 0$ in $\mathbb{Z}/m\mathbb{Z}$ while $B_m(\star, v) - B_m(v, \star)$ equals $1$ at every root $v = (j, 0)$ and $0$ elsewhere. Thus $\beta_m^m(\lambda_{\sigma_m}(a)) = u_0 \lambda_{\sigma_m}(a) u_0^*$ for every generator $a \in \Gamma_m$; since both $\beta_m^m$ and $\mathrm{Ad}(u_0)$ are implemented on $\ell^2(\Gamma_m)$ by unitaries matching on the dense subspace $\mathrm{span}\{\lambda_{\sigma_m}(a)\Omega\}$ (or by bicommutant uniqueness via Proposition~2.3(1)), $\beta_m^m(T) = u_0 T u_0^*$ for all $T \in R_m$.
+
+\begin{itemize}[leftmargin=2.0em]
+\item \emph{Strict outer period $m$:} for $1 \le j < m$, $\beta_m^j = \alpha_{\theta^j, \eta_j}$ for a character $\eta_j : \Gamma_m \to \mathbb{T}$, where $\theta^j$ sends $(r, k) \mapsto (r + j, k)$ with $(j \bmod m) \ne 0$. Given any finite set $S \subseteq \Gamma_m$, choose $K \in \mathbb{N}$ strictly above all depths appearing in $\bigcup_{s \in S} \mathrm{supp}(s)$ and set $a = \mathbf{1}_{(0, K)}$; then $\theta^j(a) = \mathbf{1}_{(j, K)}$ with $(j, K) \ne (0, K)$, so $(S + a) \cap (S + \theta^j(a)) = \emptyset$, and Proposition~3.1(3) yields $\beta_m^j \notin \mathrm{Inn}(R_m)$.
+\end{itemize}
+\end{proof}
+
+\section{Matrix Amplifications, Popa Diagonal Subfactors, and Galois Correspondence}
+
+\subsection{Matrix amplifications and basic properties of diagonal subfactors}
+
+Let $(Q, \tau_D)$ be a standard type $\mathrm{II}_1$ factor on $\mathcal{H}$ with datum $D = (\Omega, J)$, and fix $n \ge 1$. On the $\ell^2$-direct sum $\mathcal{H}_n := \ell^2(\{0, \dots, n-1\}, \mathcal{H})$, every operator $X \in \mathcal{B}(\mathcal{H}_n)$ is uniquely represented by its block matrix $(X_{ij})_{0 \le i, j < n}$ with $X_{ij} = \pi_i X \iota_j \in \mathcal{B}(\mathcal{H})$, where $\pi_i$ and $\iota_j = \pi_j^*$ are the coordinate projections and inclusions. The matrix von Neumann algebra is $M_n(Q) := \{z \otimes I_n : z \in Q'\}' = \{X \in \mathcal{B}(\mathcal{H}_n) : X_{ij} \in Q \text{ for all } i, j\}$, with commutant $M_n(Q)' = \{z \otimes I_n : z \in Q'\}$ and normalized trace $\tau_n(X) := \frac{1}{n} \sum_{i=0}^{n-1} \tau_D(X_{ii})$. We write $C \otimes 1_{\mathcal{H}} \in M_n(Q)$ (\leandecl{scalarMat}) for the scalar block matrix $(C_{ij} \cdot 1_{\mathcal{H}})$ associated to $C \in M_n(\mathbb{C})$.
+
+To obtain standard tracial form and Takesaki conditional expectations on $M_n(Q)$ simultaneously without modifying $\mathcal{H}_n$, we embed $M_n(Q)$ via $X \mapsto \mathrm{diag}(X, \dots, X)$ (\leandecl{constDiag n X}) onto the von Neumann algebra $\widetilde{M} \subseteq \mathcal{B}(\ell^2(\{0, \dots, n-1\}, \mathcal{H}_n))$, which carries the standard tracial datum $\widetilde{D} = (\widetilde{\Omega}, \widetilde{J})$ with
+
+\[
+\widetilde{\Omega} := n^{-1/2} \sum_{k=0}^{n-1} \iota_k(\iota_k(\Omega)), \qquad \bigl((\widetilde{J}\Xi)_k\bigr)_i := J\bigl((\Xi_i)_k\bigr).
+\]
+Then $\langle \widetilde{\Omega}, \mathrm{diag}(X, \dots, X)\widetilde{\Omega} \rangle = \tau_n(X)$, every von Neumann subalgebra $P \le M_n(Q)$ maps isomorphically to $\widetilde{P} = \{\mathrm{diag}(X, \dots, X) : X \in P\} \le \widetilde{M}$, and Proposition~2.3 implies both that $(M_n(Q), \tau_n)$ is a type $\mathrm{II}_1$ factor (\leandecl{matrixVNA\_isII1Factor}) and that every $P \le M_n(Q)$ admits a unique, $\mathbb{C}$-linear, $P$-$P$-bimodular, $\tau_n$-preserving positive conditional expectation $E_P : M_n(Q) \to P$.
+
+Given $\alpha_0, \dots, \alpha_{n-1} \in \mathrm{Aut}(Q, \tau_D)$, define the diagonal $*$-monomorphism $\iota_\alpha : Q \to M_n(Q)$ by $\iota_\alpha(x) := \mathrm{diag}(\alpha_0(x), \dots, \alpha_{n-1}(x))$ and set $N(Q; \alpha) := \{\iota_\alpha(x) : x \in Q\}'' \le M_n(Q)$. Choosing spatial unitaries $U_i \in \mathcal{U}(\mathcal{H})$ with $\alpha_i(x) = U_i x U_i^*$ by Lemma~2.4(1), the elementary operators $E_{ij} \otimes (U_i z U_j^*)$ ($z \in Q'$, $0 \le i, j < n$) lie in $N(Q; \alpha)'$; testing commutation against them shows that $N(Q; \alpha)$ is already weakly closed, i.e., $N(Q; \alpha) = \iota_\alpha(Q)$.
+
+\begin{proof}[Proof of Theorem~1.2(1)]
+{\raggedright (\leandecl{diagonalSubfactor\_basic}).\par}
+Since $\iota_\alpha : (Q, \tau_D) \xrightarrow{\sim} (N(Q; \alpha), \tau_n)$ is a trace- and order-preserving $*$-isomorphism of von Neumann algebras, $(N(Q; \alpha), \tau_n)$ is a type $\mathrm{II}_1$ factor, as is $(M_n(Q), \tau_n)$. Define $E_N : M_n(Q) \to N(Q; \alpha)$ by
+
+\[
+E_N(X) := \iota_\alpha\Bigl(\frac{1}{n} \sum_{l=0}^{n-1} \alpha_l^{-1}(X_{ll})\Bigr).
+\]
+Then $E_N(\iota_\alpha(x)) = \iota_\alpha(x)$, $\tau_n(E_N(X)\iota_\alpha(y)) = \frac{1}{n}\sum_l \tau_D(\alpha_l^{-1}(X_{ll}) y) = \frac{1}{n}\sum_l \tau_D(X_{ll}\alpha_l(y)) = \tau_n(X \iota_\alpha(y))$, and $E_N(X) \ge 0$ for $X \in M_n(Q)_+$ because each $X_{ll} \ge 0$ and $\alpha_l^{-1}(X_{ll}) = U_l^* X_{ll} U_l \ge 0$. For the Pimsner--Popa inequality $E_N(X) \ge n^{-2} X$ ($X \in M_n(Q)_+$), let $\zeta = e^{2\pi i / n}$ and consider the discrete Fourier diagonal unitaries $V_k = \mathrm{diag}(\zeta^{k \cdot 0}, \dots, \zeta^{k(n-1)}) \otimes 1_{\mathcal{H}}$ ($0 \le k < n$). By orthogonality of characters, $\sum_{k=0}^{n-1} V_k X V_k^* = n\,\mathrm{diag}(X_{00}, \dots, X_{n-1, n-1})$. Since $V_0 = 1$ and $V_k X V_k^* \ge 0$ for every $k \ne 0$, we obtain the pinching bound $X \le n\,\mathrm{diag}(X_{00}, \dots, X_{n-1, n-1})$. On the other hand, the $i$-th diagonal block of $n E_N(X) - \mathrm{diag}(X_{00}, \dots, X_{n-1, n-1})$ equals $\sum_{l \ne i} U_i U_l^* X_{ll} U_l U_i^* \ge 0$, so $\mathrm{diag}(X_{00}, \dots, X_{n-1, n-1}) \le n E_N(X)$. Combining the two inequalities yields $X \le n^2 E_N(X)$, i.e., $n^{-2} X \le E_N(X)$.
+
+Finally, suppose $\alpha_i \not\sim_{\mathrm{Out}} \alpha_j$ for all $i \ne j$, and let $Y \in N' \cap M$. Comparing $(i, j)$ blocks in $\iota_\alpha(x) Y = Y \iota_\alpha(x)$ yields $\alpha_i(x) Y_{ij} = Y_{ij} \alpha_j(x)$ for all $x \in Q$, or equivalently $z Y_{ij} = Y_{ij} (\alpha_j \circ \alpha_i^{-1})(z)$ for all $z \in Q$. For $i = j$, factoriality of $Q$ gives $Y_{ii} = d_i \cdot 1_{\mathcal{H}}$ with $d_i \in \mathbb{C}$. For $i \ne j$, $\alpha_j \circ \alpha_i^{-1} \notin \mathrm{Inn}(Q)$ (since $\alpha_j \not\sim_{\mathrm{Out}} \alpha_i$), so Lemma~2.4(2) gives $Y_{ij} = 0$. Hence $Y = \mathrm{diag}(d_0, \dots, d_{n-1}) \otimes 1_{\mathcal{H}}$, and the converse inclusion is immediate. The resulting $*$-isomorphism $\mathbb{C}^n \xrightarrow{\sim} N' \cap M$ proves commutativity, $\dim_{\mathbb{C}}(N' \cap M) = n$, and non-irreducibility for $n \ge 2$ (as $\mathrm{diag}(1, 0, \dots, 0) \otimes 1_{\mathcal{H}} \notin \mathbb{C} \cdot 1$).
+\end{proof}
+
+\subsection{Galois correspondence for outer group actions}
+
+\begin{proof}[Proof of Theorem~1.3(1)]
+{\raggedright (\leandecl{diagonal\_galois\_correspondence}).\par}
+Write $\alpha_i = \rho(g_i)$, $N = N(Q; \alpha)$, and $M = M_n(Q)$. First, suppose $Y \in M$ satisfies the homogeneous intertwining identity $Y \iota_\alpha(x) = \iota_\alpha(\rho_\gamma(x)) Y$ for some $\gamma \in G$ and all $x \in Q$. In $(i, j)$ blocks, $Y_{ij} \rho_{g_j}(x) = \rho_{g_i \gamma}(x) Y_{ij}$. If $g_i^{-1} g_j = \gamma$, then $g_i \gamma = g_j$, so $Y_{ij} \in Q \cap Q' = \mathbb{C} \cdot 1_{\mathcal{H}}$; if $g_i^{-1} g_j \ne \gamma$, then $\rho_{g_j} \circ \rho_{g_i \gamma}^{-1} = \rho_{g_j \gamma^{-1} g_i^{-1}} \notin \mathrm{Inn}(Q)$ by strict outerness of $\rho$, so $Y_{ij} = 0$ by Lemma~2.4(2). Thus $Y = C \otimes 1_{\mathcal{H}}$ for a unique $C \in M_n(\mathbb{C})$ with $\Pi_\gamma(C) = C$. Conversely, every $C \in M_n(\mathbb{C})$ with $\Pi_\gamma(C) = C$ satisfies $(C \otimes 1_{\mathcal{H}})\iota_\alpha(x) = \iota_\alpha(\rho_\gamma(x))(C \otimes 1_{\mathcal{H}})$.
+
+\emph{From $P$ to $A(P)$:} Let $N \le P \le M$ and let $E_P : M \to P$ be the $\tau_n$-preserving conditional expectation. For each matrix unit $E_{rs}$ ($0 \le r, s < n$), we have $\Pi_{g_r^{-1} g_s}(E_{rs}) = E_{rs}$, so $(E_{rs} \otimes 1_{\mathcal{H}})\iota_\alpha(x) = \iota_\alpha(\rho_{g_r^{-1} g_s}(x))(E_{rs} \otimes 1_{\mathcal{H}})$. By $N$-$N$-bimodularity of $E_P$ (since $N \le P$), $E_P(E_{rs} \otimes 1_{\mathcal{H}})$ satisfies the same intertwining relation, hence equals $D^{(r, s)} \otimes 1_{\mathcal{H}}$ for a unique $D^{(r, s)} \in A(P)$ with $\Pi_{g_r^{-1} g_s}(D^{(r, s)}) = D^{(r, s)}$. For any $C \in A(P)$, expanding $C = \sum_{r, s} C_{rs} E_{rs}$ and applying $E_P$ yields $C = \sum_{r, s} C_{rs} D^{(r, s)}$, whence $\Pi_\gamma(C) = \sum_{g_r^{-1} g_s = \gamma} C_{rs} D^{(r, s)} \in A(P)$, so $A(P)$ is $g$-graded. Clearly $P(A(P)) \le P$. Conversely, any $X \in P$ decomposes in $M$ as $X = \sum_{r, s} \iota_\alpha(\alpha_r^{-1}(X_{rs}))(E_{rs} \otimes 1_{\mathcal{H}})$; applying $E_P$ and $N$-bimodularity yields $X = \sum_{r, s} \iota_\alpha(\alpha_r^{-1}(X_{rs}))(D^{(r, s)} \otimes 1_{\mathcal{H}}) \in P(A(P))$, so $P(A(P)) = P$.
+
+\emph{From $A$ to $P(A)$:} Let $A \subseteq M_n(\mathbb{C})$ be a unital $g$-graded $*$-subalgebra. Evidently $N \le P(A) \le M$ and $A \subseteq A(P(A))$. For the reverse inclusion $A(P(A)) \subseteq A$, equip $M_n(\mathbb{C})$ with the Hilbert--Schmidt inner product $\langle B, C \rangle_{\mathrm{HS}} = \sum_{i, j} \overline{B_{ij}} C_{ij}$ and consider the linear subspace
+
+\[
+S_A := \Bigl\{X \in M : \sum_{i, j} \overline{B_{ij}}\,\alpha_i^{-1}(X_{ij}) = 0 \text{ in } Q \text{ for all } B \in A^\perp\Bigr\}.
+\]
+Then $1 \in S_A$, every product $\iota_\alpha(x)(C \otimes 1_{\mathcal{H}})$ ($x \in Q$, $C \in A$) lies in $S_A$, and $S_A$ is preserved by left multiplication by every generator of $P(A)$: for $\iota_\alpha(y)$ ($y \in Q$), $\alpha_i^{-1}((\iota_\alpha(y) X)_{ij}) = y\,\alpha_i^{-1}(X_{ij})$ pulls outside the sum; for a homogeneous element $D_0 \in A$ with $\Pi_\gamma(D_0) = D_0$ (and hence for every $C \in A$, since $A$ is $g$-graded and $C = \sum_\gamma \Pi_\gamma(C)$), whenever $D_0(i, k) \ne 0$ we have $g_k = g_i \gamma$ and therefore $\alpha_i^{-1}(X_{kj}) = \rho_\gamma(\alpha_k^{-1}(X_{kj}))$, giving
+
+\[
+\sum_{i, j} \overline{B_{ij}}\,\alpha_i^{-1}\bigl(((D_0 \otimes 1_{\mathcal{H}}) X)_{ij}\bigr) = \rho_\gamma\Bigl(\sum_{k, j} \overline{(D_0^* B)_{kj}}\,\alpha_k^{-1}(X_{kj})\Bigr) = 0
+\]
+because $D_0^* B \in A^\perp$ (as $\langle D_0^* B, E \rangle_{\mathrm{HS}} = \langle B, D_0 E \rangle_{\mathrm{HS}} = 0$ for all $E \in A$). In the standard representation $(\widetilde{M}, \widetilde{D})$, let $K_A$ be the norm closure of $\{\mathrm{diag}(Y, \dots, Y)\widetilde{\Omega} : Y \in S_A\}$ and $e_A$ its orthogonal projection. Because the generators of $P(A)$ are closed under adjoints and leave $S_A$ (hence $K_A$) invariant, $e_A$ commutes with $\mathrm{diag}(Z, \dots, Z)$ for all $Z \in P(A)$. In particular, for any $Y \in P(A)$, since $1 \in S_A$ gives $\widetilde{\Omega} \in K_A$, we have $\mathrm{diag}(Y, \dots, Y)\widetilde{\Omega} = e_A(\mathrm{diag}(Y, \dots, Y)\widetilde{\Omega}) \in K_A$. Meanwhile, for any $B \in A^\perp$ and $Y \in S_A$,
+
+\[
+\bigl\langle \mathrm{diag}(B \otimes 1_{\mathcal{H}}, \dots)\widetilde{\Omega},\, \mathrm{diag}(Y, \dots)\widetilde{\Omega} \bigr\rangle = \tau_n\bigl((B^* \otimes 1_{\mathcal{H}}) Y\bigr) = \frac{1}{n}\,\tau_D\Bigl(\sum_{i, j} \overline{B_{ij}}\,\alpha_i^{-1}(Y_{ij})\Bigr) = 0,
+\]
+so $\mathrm{diag}(B \otimes 1_{\mathcal{H}}, \dots)\widetilde{\Omega} \in K_A^\perp$. Taking $Y = C \otimes 1_{\mathcal{H}}$ with $C \in A(P(A))$ gives $0 = \tau_n((B^* C) \otimes 1_{\mathcal{H}}) = \frac{1}{n} \langle B, C \rangle_{\mathrm{HS}}$ for all $B \in A^\perp$, whence $C \in (A^\perp)^\perp = A$ (as $A$ is finite-dimensional). Order preservation $A_1 \le A_2 \iff P(A_1) \le P(A_2)$ is now immediate.
+
+\emph{Relative commutants and factoriality:} Applying the homogeneous lemma at $\gamma = 1$ gives $N' \cap M = \Pi_1(M_n(\mathbb{C})) \otimes 1_{\mathcal{H}}$. Intersecting with $P(A)$ and using $A(P(A)) = A$ yields $N' \cap P(A) = \Pi_1(A) \otimes 1_{\mathcal{H}}$. Since $N \le P(A) \le M$, an operator $Y \in M$ lies in $P(A)' \cap M$ if and only if $Y \in N' \cap M$ (so $Y = C \otimes 1_{\mathcal{H}}$ with $\Pi_1(C) = C$) and $Y$ commutes with $A \otimes 1_{\mathcal{H}}$ (so $C \in A'$). Finally, intersecting with $P(A)$ yields $P(A) \cap P(A)' = (Z(A) \cap \Pi_1(A)) \otimes 1_{\mathcal{H}}$, so $P(A)$ is a factor if and only if $Z(A) \cap \Pi_1(A) = \mathbb{C} \cdot I_n$.
+\end{proof}
+
+\section{Graded Artin--Wedderburn Theory, Continuum Construction, and General Dichotomy}
+
+\subsection{Classification of intermediate factors and the general forward implication}
+
+Both the graded Artin--Wedderburn theorem (Theorem~1.3(2)) and the forward direction of the general maximality theorem (Theorem~1.2(2)) follow the same minimal-projection and partial-isometry scheme, with the general case extracting the lifted $2$-cocycle $u : F \times F \to \mathcal{U}(Q)$ directly from associativity in the intermediate factor. We first record the elementary finite-dimensional and combinatorial ingredients.
+
+\begin{lemma}[Minimal projections and double-product reindexing]
+\leavevmode
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item For every $n \ge 1$, every unital $*$-subalgebra $B \subseteq M_n(\mathbb{C})$ admits a partition of unity $I_n = \sum_{t=0}^{d-1} p_t$ with $d \ge 1$ into nonzero pairwise orthogonal self-adjoint projections $p_t \in B$ that are minimal in $B$, meaning $p_t B p_t = \mathbb{C} \cdot p_t$ (constructed by strong induction on $\mathrm{Tr}(q) = \dim_{\mathbb{C}}\mathrm{ran}(q) \in \mathbb{N}$ via the Lagrange spectral projections of any non-scalar Hermitian element of $q B q$).
+\item Let $K$ be a group, $F \le K$ a finite subgroup, $q_0, \dots, q_{d-1} \in K$, $g : \{0, \dots, n-1\} \to K$, and $r : K \to \mathbb{N}$ a right-$F$-invariant function ($r(x f) = r(x)$ for all $x \in K$, $f \in F$) such that $|\{i : g_i = x\}| = \sum_{t=0}^{d-1} r(x q_t^{-1})$ for all $x \in K$. Then there exist $m \ge 0$, $k : \{0, \dots, m-1\} \to K$, and a bijection $e : \{0, \dots, m-1\} \times F \times \{0, \dots, d-1\} \xrightarrow{\sim} \{0, \dots, n-1\}$ such that $g_{e(s, f, t)} = k_s f q_t$ for all $s, f, t$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) If $q \in B$ is a nonzero projection and $b \in q B q \setminus \mathbb{C} \cdot q$, one of the Hermitian parts $\frac{1}{2}(b + b^*)$ or $\frac{1}{2i}(b - b^*)$ in $q B q$ does not lie in $\mathbb{C} \cdot q$; its restriction to $\mathrm{ran}(q)$ has at least two distinct real eigenvalues $\mu_0 \ne \mu_1$, and the Lagrange interpolation polynomial $L(x) = q \prod_{\mu \ne \mu_0} \frac{x - \mu q}{\mu_0 - \mu} \in q B q$ yields a proper nonzero subprojection $0 \ne L(x) < q$, allowing induction on $\mathrm{Tr}(q)$.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item If $d = 0$ then $n = 0$ and we set $m = 0$. For $d \ge 1$, the support $S = \{x \in K : r(x) > 0\}$ is finite (since $x \in S$ implies $|\{i : g_i = x q_0\}| > 0$, so $x \in \{g_i q_0^{-1}\}$), preserved by right multiplication by $F$, and therefore decomposes as a finite disjoint union of right $F$-cosets $x_1 F \sqcup \dots \sqcup x_L F$. Listing each $x_j$ with multiplicity $r(x_j)$ gives a tuple $(k_0, \dots, k_{m-1})$ with $m = \sum_{j=1}^L r(x_j)$ such that $|\{(s, f) : k_s f = y\}| = r(y)$ for every $y \in K$. Summing over $t \in \{0, \dots, d-1\}$ gives $|\{(s, f, t) : k_s f q_t = x\}| = \sum_{t=0}^{d-1} r(x q_t^{-1}) = |\{i : g_i = x\}|$ for every $x \in K$; stitching fiberwise bijections yields $e$.
+\end{enumerate}
+\end{proof}
+
+\begin{proposition}[Forward direction of Theorem~1.2(2)]
+Let $(Q, \tau_D)$ be a standard type $\mathrm{II}_1$ factor, $n \ge 2$, and $\alpha_0, \dots, \alpha_{n-1} \in \mathrm{Aut}(Q, \tau_D)$. If $P$ is a proper intermediate factor $N(Q; \alpha) < P < M_n(Q)$, then $\alpha$ admits a nontrivial $H^3$-liftable double-product factorization.
+\end{proposition}
+
+\begin{proof}
+\emph{Step 1 (Outer group and diagonal unitary reduction).} Form the group $K := \mathrm{Out}(Q, \tau_D) = \mathrm{Aut}(Q, \tau_D) / \sim_{\mathrm{Out}}$ (with multiplication $[\sigma_1][\sigma_2] = [\sigma_1 \circ \sigma_2]$), choose a section $q \mapsto \beta_q \in \mathrm{Aut}(Q, \tau_D)$ with $\beta_1 = \mathrm{id}_Q$, and choose a normalized unitary $2$-cochain $c : K \times K \to \mathcal{U}(Q)$ with $c(1, q) = c(q, 1) = 1$ and $\beta_{q_1} \circ \beta_{q_2} = \mathrm{Ad}(c(q_1, q_2)) \circ \beta_{q_1 q_2}$. Set $g_i := [\alpha_i] \in K$ and $\alpha_i^0 := \beta_{g_i}$. Choosing $w_i \in \mathcal{U}(Q)$ with $\alpha_i = \mathrm{Ad}(w_i) \circ \alpha_i^0$ and setting $W = \mathrm{diag}(w_0, \dots, w_{n-1}) \in \mathcal{U}(M_n(Q))$, we have $W^* \iota_\alpha(x) W = \iota_{\alpha^0}(x)$, so $P_0 := W^* P W$ is a proper intermediate factor $N_0 := N(Q; \alpha^0) < P_0 < M := M_n(Q)$.
+\emph{Step 2 (Twisted homogeneous components).} For each $q \in K$ and $C \in M_n(\mathbb{C})$, define $\Phi_q(C) \in M$ with $(i, j)$ block $C_{ij}\,c(g_i, q)$ if $g_i^{-1} g_j = q$ and $0$ otherwise. Note that $\Phi_1(C) = C \otimes 1_{\mathcal{H}}$ whenever $\Pi_1(C) = C$ (since $c(g_i, 1) = 1$), $\Phi_q$ is injective on $\mathrm{ran}(\Pi_q)$, and $\Phi_q(C)\iota_{\alpha^0}(x) = \iota_{\alpha^0}(\beta_q(x))\Phi_q(C)$ for all $x \in Q$ (since $g_j = g_i q$ implies $c(g_i, q)\beta_{g_j}(x) = \beta_{g_i}(\beta_q(x))c(g_i, q)$). Conversely, if $Y \in M$ satisfies $Y \iota_{\alpha^0}(x) = \iota_{\alpha^0}(\beta_q(x)) Y$ for all $x \in Q$, then for $g_i^{-1} g_j = q$ we have $c(g_i, q)^* Y_{ij} \in Q \cap Q' = \mathbb{C} \cdot 1_{\mathcal{H}}$, whereas for $g_i^{-1} g_j \ne q$ the automorphism $\beta_{g_i} \circ \beta_q \circ \beta_{g_j}^{-1}$ is non-inner and Lemma~2.4(2) forces $Y_{ij} = 0$; hence $Y = \Phi_q(C)$ for a unique $C$ with $\Pi_q(C) = C$. Define the homogeneous matrix subspaces $B_q := \{C \in M_n(\mathbb{C}) : \Pi_q(C) = C \text{ and } \Phi_q(C) \in P_0\}$. Observe:
+
+\begin{itemize}[leftmargin=2.0em]
+\item $B_1$ is a unital $*$-subalgebra of $M_n(\mathbb{C})$, and each $B_q$ is a $B_1$-$B_1$-bimodule with $\Phi_1(A)\Phi_q(C) = \Phi_q(A C)$ and $\Phi_q(C)\Phi_1(A) = \Phi_q(C A)$ (since $\Pi_1(A) = A$ implies $g_k = g_i$ whenever $A_{ik} \ne 0$).
+\item For all $C_1, C_2 \in B_q$, $\Phi_q(C_1)^* \Phi_q(C_2) = (C_1^* C_2) \otimes 1_{\mathcal{H}}$ and $\Phi_q(C_1)\Phi_q(C_2)^* = (C_1 C_2^*) \otimes 1_{\mathcal{H}}$ (with all cochain factors cancelling identically because $c(g_k, q)^* c(g_k, q) = 1$, and $g_i q = g_k = g_j q \implies g_i = g_j$ so $c(g_i, q) c(g_j, q)^* = 1$), so $C_1^* C_2, C_1 C_2^* \in B_1$.
+\item For $C_1 \in B_{q_1}$ and $C_2 \in B_{q_2}$, the operator $\iota_{\alpha^0}(c(q_1, q_2)^*)\Phi_{q_1}(C_1)\Phi_{q_2}(C_2) \in P_0$ intertwines $\beta_{q_1 q_2}$, hence equals $\Phi_{q_1 q_2}(M_{12})$ with $M_{12} \in B_{q_1 q_2}$ with matrix entries $(M_{12})_{ij} = \mu(g_i)(C_1 C_2)_{ij}$, where the unit scalar $\mu(h) \in \mathbb{T}$ is defined by $\beta_h(c(q_1, q_2)^*) c(h, q_1) c(h q_1, q_2) = \mu(h) c(h, q_1 q_2)$ (comparing the two inner discrepancies of $\beta_h \circ \beta_{q_1} \circ \beta_{q_2}$ vs. $\beta_{h q_1 q_2}$). Since $\mu(g_i) \ne 0$ depends only on $i$, $M_{12} = 0 \iff C_1 C_2 = 0$, and $P_1 C_1 = C_1,\, C_2 P_2 = C_2 \implies P_1 M_{12} P_2 = M_{12}$ for any $P_1, P_2 \in \mathrm{ran}(\Pi_1)$.
+\item For $C \in B_q$, $\Phi_q(C)^* \iota_{\alpha^0}(c(q, q^{-1})) \in P_0$ intertwines $\beta_{q^{-1}}$, hence equals $\Phi_{q^{-1}}(C^\dagger)$ with $C^\dagger \in B_{q^{-1}}$ satisfying $P_1 C^\dagger P_2 = 0 \iff P_2 C P_1 = 0$ for all self-adjoint $P_1, P_2 \in \mathrm{ran}(\Pi_1)$.
+\item Every $X \in M$ decomposes as $X = \sum_{r, s} \iota_{\alpha^0}\bigl((\alpha_r^0)^{-1}(X_{rs} c(g_r, g_r^{-1} g_s)^*)\bigr) \Phi_{g_r^{-1} g_s}(E_{rs})$. Applying the conditional expectation $E_{P_0} : M \to P_0$ gives $E_{P_0}(\Phi_{g_r^{-1} g_s}(E_{rs})) = \Phi_{g_r^{-1} g_s}(D^{(r, s)})$ with $D^{(r, s)} \in B_{g_r^{-1} g_s}$, so every $X \in P_0$ is a sum of terms in $N_0 \cdot \Phi_q(B_q)$. In particular, if $Z \in B_1$ satisfies $Z C = C Z$ for all $q \in K$ and $C \in B_q$, then $\Phi_1(Z) \in P_0 \cap P_0' = \mathbb{C} \cdot 1$, forcing $Z \in \mathbb{C} \cdot I_n$.
+\end{itemize}
+\emph{Step 3 (Minimal projections, partial isometries, and finite subgroup $F$).} Apply Lemma~5.1(1) to $B_1$ to obtain minimal projections $p_0, \dots, p_{d-1} \in B_1$ ($d \ge 1$) with $\sum_{t=0}^{d-1} p_t = I_n$. Set $S := \{t : \exists q \in K,\, \exists C \in B_q,\, p_0 C p_t \ne 0\}$, so $0 \in S$. If $a \in S$ (witnessed by $X = p_0 C_1 p_a \in B_{q_1} \setminus \{0\}$), $b \notin S$, and $Y = p_a C_0 p_b \in B_{q_0} \setminus \{0\}$, then $Y Y^* \in p_a B_1 p_a = \mathbb{C} \cdot p_a$ is nonzero, so $Y Y^* = \lambda p_a$ with $\lambda \ne 0$; then $(X Y) Y^* = \lambda X \ne 0$, so $X Y \ne 0$ and the multiplicative closure property puts $b \in S$, a contradiction. By adjoint closure, $p_b C_0 p_a = 0$ as well. Hence $Z := \sum_{a \in S} p_a \in B_1$ commutes with every $C \in B_q$ ($q \in K$), so $Z \in \mathbb{C} \cdot I_n$; since $Z p_0 = p_0 \ne 0$, $Z = I_n$ and $S = \{0, \dots, d-1\}$.
+
+Whenever $C \in B_q$ satisfies $X := p_a C p_b \ne 0$, minimality gives $X X^* = z_1 p_a$ and $X^* X = z_2 p_b$; computing $(X X^*) X = X (X^* X)$ gives $z_1 = z_2 > 0$, so $V := z_2^{-1/2} X \in B_q$ satisfies $V V^* = p_a$ and $V^* V = p_b$. Choosing such a pair $(q_t, V_t)$ with $V_t \in B_{q_t}$, $V_t V_t^* = p_0$, and $V_t^* V_t = p_t$ for each $0 \le t < d$ (with $q_0 = 1$, $V_0 = p_0$), we define
+
+\[
+F := \bigl\{f \in K : \exists C \in B_f,\, p_0 C p_0 \ne 0\bigr\}.
+\]
+By multiplicative and adjoint closure (and the above normalization), $F$ is a subgroup of $K$, and each $f \in F$ has a normalized $Y_f \in B_f$ (with $Y_1 = p_0$) satisfying $p_0 Y_f = Y_f p_0 = Y_f$ and $Y_f Y_f^* = Y_f^* Y_f = p_0$. For each $x \in K$, let $Q_x = \mathrm{diag}(\mathbf{1}_{g_i = x}) \in M_n(\mathbb{C})$. Any $C \in \mathrm{ran}(\Pi_q)$ satisfies $C Q_{x q} = Q_x C$; in particular $p_t Q_x$ is a self-adjoint projection of rank $r_t(x) := \mathrm{Tr}(p_t Q_x) \in \mathbb{N}$, and $r_b(x q) = \mathrm{Tr}(V^* V Q_{x q}) = \mathrm{Tr}(V^* Q_x V) = \mathrm{Tr}(p_a Q_x) = r_a(x)$ whenever $V \in \mathrm{ran}(\Pi_q)$ has $V V^* = p_a$, $V^* V = p_b$. Thus $r_0(x f) = r_0(x)$ for all $f \in F$ and $r_t(x) = r_0(x q_t^{-1})$ for all $t$. Since $\sum_{x \in \mathrm{im}(g)} r_0(x) = \mathrm{Tr}(p_0) > 0$, picking $x_0$ with $r_0(x_0) > 0$ gives $x_0 f \in \mathrm{im}(g)$ for every $f \in F$, so $F$ is finite. Moreover, $|\{i : g_i = x\}| = \mathrm{Tr}(Q_x) = \sum_{t=0}^{d-1} r_t(x) = \sum_{t=0}^{d-1} r_0(x q_t^{-1})$, so Lemma~5.1(2) yields $m \ge 0$, $k_0, \dots, k_{m-1} \in K$, and a bijection $e : \{0, \dots, m-1\} \times F \times \{0, \dots, d-1\} \xrightarrow{\sim} \{0, \dots, n-1\}$ with $g_{e(s, f, t)} = k_s f q_t$, hence $\alpha_{e(s, f, t)} \sim_{\mathrm{Out}} \beta_{k_s} \circ \beta_f \circ \beta_{q_t}$.
+
+\emph{Step 4 (Vanishing of the Connes $H^3$ obstruction).} Set $P_0^{\mathrm{op}} := p_0 \otimes 1_{\mathcal{H}} \in P_0$ and $U_f := \Phi_f(Y_f) \in P_0$ for $f \in F$, so $U_1 = P_0^{\mathrm{op}}$ and $U_f U_f^* = U_f^* U_f = P_0^{\mathrm{op}}$. For $f_1, f_2 \in F$, the element $Z := \iota_{\alpha^0}(c(f_1, f_2)^*) U_{f_1} U_{f_2} \in P_0$ intertwines $\beta_{f_1 f_2}$, hence equals $\Phi_{f_1 f_2}(C_Z)$ with $C_Z \in p_0 B_{f_1 f_2} p_0$. Since $C_Z Y_{f_1 f_2}^* \in p_0 B_1 p_0 = \mathbb{C} \cdot p_0$, we have $C_Z = \omega(f_1, f_2) Y_{f_1 f_2}$ for a unique scalar $\omega(f_1, f_2) \in \mathbb{T}$ (using $Z Z^* = P_0^{\mathrm{op}}$), with $\omega(1, f) = \omega(f, 1) = 1$. Defining $u(f_1, f_2) := \omega(f_1, f_2) c(f_1, f_2) \in \mathcal{U}(Q)$, we obtain $\beta_{f_1} \circ \beta_{f_2} = \mathrm{Ad}(u(f_1, f_2)) \circ \beta_{f_1 f_2}$ and
+
+\[
+U_{f_1} U_{f_2} = \iota_{\alpha^0}\bigl(u(f_1, f_2)\bigr) U_{f_1 f_2} \qquad (f_1, f_2 \in F).
+\]
+Expanding $(U_{f_1} U_{f_2}) U_{f_3} = U_{f_1} (U_{f_2} U_{f_3})$ and using $U_{f_1} \iota_{\alpha^0}(u(f_2, f_3)) = \iota_{\alpha^0}(\beta_{f_1}(u(f_2, f_3))) U_{f_1}$ gives
+
+\[
+\iota_{\alpha^0}\bigl(u(f_1, f_2) u(f_1 f_2, f_3)\bigr) U_{f_1 f_2 f_3} = \iota_{\alpha^0}\bigl(\beta_{f_1}(u(f_2, f_3)) u(f_1, f_2 f_3)\bigr) U_{f_1 f_2 f_3}.
+\]
+Multiplying on the right by $U_{f_1 f_2 f_3}^*$, evaluating the $(i, i)$ block at any index $i$ with $(p_0)_{ii} \ne 0$, cancelling $(p_0)_{ii}$, and applying $(\alpha_i^0)^{-1}$ yields the exact $2$-cocycle identity $\beta_{f_1}(u(f_2, f_3)) u(f_1, f_2 f_3) = u(f_1, f_2) u(f_1 f_2, f_3)$. Thus $(\beta|_F, u)$ is a lifted outer cocycle action of $F$ on $(Q, \tau_D)$.
+
+\emph{Step 5 (Nontriviality).} Note $m |F| d = n$. Assume $|F| = 1$. If $d = 1$, then $p_0 = I_n$, so $B_1 = p_0 B_1 p_0 = \mathbb{C} \cdot I_n$ and $B_q = \{0\}$ for all $q \ne 1$ (else $q \in F = \{1\}$), forcing every $E_{P_0}(\Phi_{g_r^{-1} g_s}(E_{rs})) \in N_0$ and hence $P_0 \le N_0$, contradicting $N_0 < P_0$. Thus $1 < d \le n$. If $d = n$, then $\sum_{t=0}^{n-1} \mathrm{Tr}(p_t) = n$ and $\mathrm{Tr}(p_t) = \mathrm{Tr}(p_0)$ force $\mathrm{Tr}(p_0) = 1$, so $p_0$ is a rank-$1$ projection: fixing $i_0$ with $(p_0)_{i_0 i_0} \ne 0$, we have $(p_0)_{ij} = (p_0)_{i_0 i_0}^{-1} (p_0)_{i i_0} (p_0)_{i_0 j}$ (as $p_0 - (p_0)_{i_0 i_0}^{-1} p_0 E_{i_0 i_0} p_0$ is a self-adjoint projection of trace $0$) and $g_i = g_{i_0}$ whenever $(p_0)_{i i_0} \ne 0$. Hence for every $Z \in M$, $P_0^{\mathrm{op}} Z P_0^{\mathrm{op}} = \iota_{\alpha^0}\bigl((\alpha_{i_0}^0)^{-1}(q_Z)\bigr) P_0^{\mathrm{op}} \in P_0$ with $q_Z = \sum_{a, b} (p_0)_{i_0 i_0}^{-1} (p_0)_{i_0 a} (p_0)_{b i_0} Z_{ab} \in Q$. Setting $T_t = \Phi_{q_t}(V_t) \in P_0$ (so $T_t^* T_t = p_t \otimes 1_{\mathcal{H}}$ and $P_0^{\mathrm{op}} T_t = T_t$), every $X \in M$ satisfies $X = \sum_{r, s = 0}^{d-1} T_r^* \bigl(P_0^{\mathrm{op}} (T_r X T_s^*) P_0^{\mathrm{op}}\bigr) T_s \in P_0$, contradicting $P_0 < M$. Therefore $1 < d < n$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.3(2)]
+{\raggedright (\leandecl{graded\_factor\_structure}).\par}
+Apply the pure matrix specialization of Steps 3--4 of Proposition~5.2 to a $g$-graded factor subalgebra $A \subseteq M_n(\mathbb{C})$ (with $B_q := \{C \in A : \Pi_q(C) = C\}$ and trivial cochain $c \equiv 1$, or equivalently via the minimal ideal $I_1 = \mathrm{span}\{b_1 p_0 b_2 : b_1, b_2 \in B_1\}$ of $B_1$): one obtains minimal projections $p_0, \dots, p_{d-1} \in B_1$ with $\sum_t p_t = I_n$, normalized homogeneous partial isometries $V_t \in B_{q_t}$ ($V_t V_t^* = p_0$, $V_t^* V_t = p_t$), a finite subgroup $F = \{f \in G : p_0 B_f p_0 \ne \{0\}\} \le G$ with normalized homogeneous partial isometries $Y_f \in p_0 B_f p_0$ ($Y_1 = p_0$, $Y_f Y_f^* = Y_f^* Y_f = p_0$) obeying $Y_{f_1} Y_{f_2} = \omega(f_1, f_2) Y_{f_1 f_2}$ for a normalized $2$-cocycle $\omega : F \times F \to \mathbb{T}$, and a bijection $e : \{0, \dots, m-1\} \times F \times \{0, \dots, d-1\} \xrightarrow{\sim} \{0, \dots, n-1\}$ with $g_{e(s, f, t)} = k_s f q_t$. The $d^2 |F|$ elements $E_{t_1, t_2; f} := V_{t_1}^* Y_f V_{t_2} \in A$ ($0 \le t_1, t_2 < d$, $f \in F$) are linearly independent (multiplying by $p_{t_1}$ on the left and $p_{t_2}$ on the right isolates $\sum_f \lambda_{t_1, t_2; f} V_{t_1}^* Y_f V_{t_2}$, and distinct $f \in F$ sit in distinct homogeneous degrees $q_{t_1}^{-1} f q_{t_2}$) and span $A$ (for any homogeneous $C \in B_\gamma$, $C = \sum_{t_1, t_2} p_{t_1} C p_{t_2}$, and $V_{t_1} C V_{t_2}^* \in p_0 B_{q_{t_1} \gamma q_{t_2}^{-1}} p_0$ equals a scalar multiple of $Y_f$ when $f = q_{t_1} \gamma q_{t_2}^{-1} \in F$ and $0$ otherwise), yielding $\dim_{\mathbb{C}} A = d^2 |F|$.
+\end{proof}
+
+\subsection{The universal continuum construction}
+
+The reverse direction of Theorem~1.2(2) and the continuum dichotomy Theorem~1.2(3) both follow from a single explicit one-parameter deformation that requires \emph{no} outer-distinctness hypothesis on $\alpha$.
+
+\begin{proposition}[Injective $[0, \pi)$-continuum from any $H^3$-liftable double-product factorization]
+Let $(Q, \tau_D)$ be a standard type $\mathrm{II}_1$ factor, $n \ge 2$, and $\alpha_0, \dots, \alpha_{n-1} \in \mathrm{Aut}(Q, \tau_D)$. If $\alpha$ admits a nontrivial $H^3$-liftable double-product factorization, then there exists an injective map $\theta \mapsto P_\theta$ from $[0, \pi)$ into proper intermediate type $\mathrm{II}_1$ subfactors $N(Q; \alpha) < P_\theta < M_n(Q)$.
+\end{proposition}
+
+\begin{proof}
+Let $(m, d, F, \varphi, u, \kappa, \gamma, e)$ be a nontrivial $H^3$-liftable double-product factorization of $\alpha$, so $m |F| d = n \ge 2$ (in particular $m, d \ge 1$) and either $|F| \ge 2$ or $1 < d < n$. Define the model tuple $\alpha^0_i := \kappa_s \circ \varphi_f \circ \gamma_t$ where $(s, f, t) = e^{-1}(i)$. Since $\alpha_i \sim_{\mathrm{Out}} \alpha^0_i$, a diagonal unitary $V \in \mathcal{U}(M_n(Q))$ satisfies $V^* N(Q; \alpha) V = N(Q; \alpha^0)$, reducing us immediately to the case $\alpha = \alpha^0$.
+\emph{Construction of the base twisted crossed-product-matrix subfactor $P_0$:} For each $f_0 \in F$ and $t_1, t_2 \in \{0, \dots, d-1\}$, define the twisted generator $W_{f_0, t_1, t_2} \in M_n(Q)$ as the block matrix whose $(e(s, f_1, r_1), e(s', f_2, r_2))$ entry equals
+
+\[
+\kappa_s\bigl(u(f_1, f_0)\bigr) \quad \text{if } s = s',\; r_1 = t_1,\; r_2 = t_2,\; f_2 = f_1 f_0,
+\]
+and $0$ otherwise. Using the $2$-cocycle axioms of $(\varphi, u)$, a direct block calculation yields the exact $*$-algebra and $N_0$-bimodule laws (with $N_0 = N(Q; \alpha^0)$):
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \emph{Intertwining:} $W_{f_0, t_1, t_2}\,\iota_{\alpha^0}(x) = \iota_{\alpha^0}\bigl(\gamma_{t_1}^{-1}(\varphi_{f_0}(\gamma_{t_2}(x)))\bigr)\,W_{f_0, t_1, t_2}$ for all $x \in Q$.
+\item \emph{Multiplication:} $W_{f_0, t_1, t_2}\,W_{g_0, r_1, r_2} = \delta_{t_2, r_1}\,\iota_{\alpha^0}\bigl(\gamma_{t_1}^{-1}(u(f_0, g_0))\bigr)\,W_{f_0 g_0, t_1, r_2}$ (by the cocycle identity $\kappa_s(u(f_1, f_0) u(f_1 f_0, g_0)) = \kappa_s(\varphi_{f_1}(u(f_0, g_0)) u(f_1, f_0 g_0))$).
+\item \emph{Adjoint:} $W_{f_0, t_1, t_2}^* = \iota_{\alpha^0}\bigl(\gamma_{t_2}^{-1}(u(f_0^{-1}, f_0)^*)\bigr)\,W_{f_0^{-1}, t_2, t_1}$.
+\item \emph{Partition of unity:} $W_{1, t, t}$ is the orthogonal diagonal projection onto the slice $r = t$, and $\sum_{t=0}^{d-1} W_{1, t, t} = 1$.
+\end{enumerate}
+Set $P_0 := \bigl(N_0 \cup \{W_{f_0, t_1, t_2} : f_0 \in F,\, 0 \le t_1, t_2 < d\}\bigr)'' \le M_n(Q)$, and consider the algebraic free left $N_0$-module
+
+\[
+\mathcal{S}_0 := \Bigl\{\sum_{f_0 \in F} \sum_{t_1, t_2 = 0}^{d-1} \iota_{\alpha^0}\bigl(q_{f_0, t_1, t_2}\bigr)\,W_{f_0, t_1, t_2} : q_{f_0, t_1, t_2} \in Q\Bigr\} \subseteq P_0.
+\]
+Because the nonzero blocks of the generators $W_{f_0, t_1, t_2}$ sit on pairwise disjoint index sets $\{(e(s, f_1, t_1), e(s, f_1 f_0, t_2)) : s, f_1\}$ and are unitaries in $Q$, the coefficients $q_{f_0, t_1, t_2} \in Q$ are uniquely determined; in fact, $\mathcal{S}_0$ is already weakly closed and equals $P_0$: by (1)--(4), $\mathcal{S}_0$ is a unital $*$-subalgebra of $M_n(Q)$, and an operator $Z \in M_n(Q)$ is $\tau_n$-orthogonal to $\mathcal{S}_0$ if and only if $\sum_{s, f_1} \tau_D\bigl(y^*\,(\alpha^0_{e(s, f_1, t_1)})^{-1}(Z_{e(s, f_1, t_1), e(s, f_1 f_0, t_2)}\,\kappa_s(u(f_1, f_0)^*))\bigr) = 0$ for all $y \in Q$, giving an explicit projection $M_n(Q) \to \mathcal{S}_0$ whose complement is $\tau_n$-orthogonal to $K_0 = \overline{\mathrm{diag}(\mathcal{S}_0)\widetilde{\Omega}}$; since $e_{K_0}$ commutes with $P_0$, every $X \in P_0$ lies in $\mathcal{S}_0$.
+
+\emph{Factoriality of $P_0$:} Let $Z = \sum_{f_0, t_1, t_2} \iota_{\alpha^0}(q_{f_0, t_1, t_2}) W_{f_0, t_1, t_2} \in P_0 \cap P_0'$. Multiplying on the left and right by $W_{1, t, t}$ kills all off-diagonal terms ($t_1 \ne t_2$), and commuting with $W_{1, 0, t}$ gives $q_{f_0, t, t} = \gamma_t^{-1}(\gamma_0(q_{f_0, 0, 0}))$. Commuting with $\iota_{\alpha^0}(x)$ and using uniqueness of coordinates yields $q_{f_0, 0, 0}\,\gamma_0^{-1}(\varphi_{f_0}(\gamma_0(x))) = x\,q_{f_0, 0, 0}$ for all $x \in Q$. For $f_0 \ne 1$, $\varphi_{f_0} \notin \mathrm{Inn}(Q)$ forces $\gamma_0^{-1} \circ \varphi_{f_0} \circ \gamma_0 \notin \mathrm{Inn}(Q)$, so $q_{f_0, 0, 0} = 0$ by Lemma~2.4(2); for $f_0 = 1$, factoriality of $Q$ gives $q_{1, 0, 0} = \lambda \cdot 1_Q$, whence $q_{1, t, t} = \lambda \cdot 1_Q$ and $Z = \lambda \sum_t W_{1, t, t} = \lambda \cdot 1$.
+
+\emph{One-parameter phase twist $P_\theta$ ($\theta \in [0, \pi)$):} Split into two exhaustive cases.
+
+\begin{itemize}[leftmargin=2.0em]
+\item \emph{Case A ($|F| \ge 2$):} Fix $f_\star \in F \setminus \{1\}$ and define, for each $\theta \in \mathbb{R}$, the diagonal scalar unitary $U_\theta \in \mathcal{U}(M_n(Q))$ with diagonal entry $e^{i\theta}$ at $e(0, 1, 0)$ and $1$ at all other indices (so $U_\theta \in N_0' \cap M_n(Q)$). Set $P_\theta := U_\theta P_0 U_\theta^*$. Since $U_\theta$ commutes with $N_0$, each $P_\theta$ is an intermediate type $\mathrm{II}_1$ subfactor $N_0 \le P_\theta \le M_n(Q)$. Note that $N_0 < P_\theta$ because $U_\theta W_{f_\star, 0, 0} U_\theta^* \in P_\theta$ has a nonzero off-diagonal entry at $(e(0, 1, 0), e(0, f_\star, 0))$, and $P_\theta < M_n(Q)$ because the elementary matrix unit $E_{e(0, 1, 0), e(0, 1, 0)} \otimes 1_{\mathcal{H}}$ does not lie in $P_\theta = U_\theta \mathcal{S}_0 U_\theta^*$ (every element $Y \in \mathcal{S}_0$ has equal trace-shifted diagonal entries at $e(0, 1, 0)$ and $e(0, f_\star, 0)$ up to $(\alpha^0)^{-1}$, forcing $q_{1, 0, 0} = 0$). Finally, if $\theta_1, \theta_2 \in [0, \pi)$ and $P_{\theta_1} = P_{\theta_2}$, set $\delta = \theta_1 - \theta_2 \in (-\pi, \pi)$; then $U_\delta W_{f_\star, 0, 0} U_\delta^* \in P_0 = \mathcal{S}_0$. Pick $q_{f_\star, 0, 0} \in Q$ as its $(f_\star, 0, 0)$ coordinate. Evaluating at $(e(0, 1, 0), e(0, f_\star, 0))$ yields $\alpha^0_{e(0, 1, 0)}(q_{f_\star, 0, 0}) = e^{i\delta} \cdot 1_Q$, so $q_{f_\star, 0, 0} = e^{i\delta} \cdot 1_Q$. Evaluating at $(e(0, f_\star, 0), e(0, f_\star^2, 0))$ yields $\alpha^0_{e(0, f_\star, 0)}(q_{f_\star, 0, 0}) = e^{-i\delta} \cdot 1_Q$ if $f_\star^2 = 1$ and $1_Q$ if $f_\star^2 \ne 1$. Thus either $e^{2i\delta} = 1$ (when $f_\star^2 = 1$) or $e^{i\delta} = 1$ (when $f_\star^2 \ne 1$); in \emph{both} cases, since $\delta \in (-\pi, \pi)$ (so $2\delta \in (-2\pi, 2\pi)$), we conclude $\delta = 0$, i.e., $\theta_1 = \theta_2$.
+\item \emph{Case B ($|F| = 1$ and $1 < d < n$):} Here $m d = n$ with $d \ge 2$ and $m = n / d \ge 2$. Define $U_\theta \in N_0' \cap M_n(Q)$ with diagonal entry $e^{i\theta}$ at $e(0, 1, 0)$ and $1$ at all other indices, and set $P_\theta := U_\theta P_0 U_\theta^*$. Since $d \ge 2$, $U_\theta W_{1, 0, 1} U_\theta^* \in P_\theta \setminus N_0$, so $N_0 < P_\theta$; since $m \ge 2$, $E_{e(0, 1, 0), e(0, 1, 0)} \otimes 1_{\mathcal{H}} \notin P_\theta$ (elements of $P_\theta$ have matching $(\alpha^0)^{-1}$-pulled diagonal blocks at $e(0, 1, 0)$ and $e(1, 1, 0)$), so $P_\theta < M_n(Q)$. If $\theta_1, \theta_2 \in [0, \pi)$ satisfy $P_{\theta_1} = P_{\theta_2}$ with $\delta = \theta_1 - \theta_2 \in (-\pi, \pi)$, then $U_\delta W_{1, 0, 1} U_\delta^* \in \mathcal{S}_0$; comparing its $(e(0, 1, 0), e(0, 1, 1))$ entry (giving $q_{1, 0, 1} = e^{i\delta} \cdot 1_Q$) with its $(e(1, 1, 0), e(1, 1, 1))$ entry (giving $q_{1, 0, 1} = 1_Q$) yields $e^{i\delta} = 1$, hence $\delta = 0$ and $\theta_1 = \theta_2$.
+\end{itemize}
+\end{proof}
+
+\begin{proof}[Proof of Theorem~1.2(2)--(3) and Theorem~1.3(3)]
+{\raggedright (\leandecl{general\_diagonal\_dichotomy}, \leandecl{diagonal\_isMaximal\_iff\_biIndecomposable}, \leandecl{diagonal\_intermediate\_two\_or\_continuum}).\par}
+Since $n \ge 2$, $E_{0, 1} \otimes 1_{\mathcal{H}} \in M_n(Q) \setminus N(Q; \alpha)$, so $N(Q; \alpha) < M_n(Q)$. Combining Proposition~5.2 and Proposition~5.3 (evaluated at $\theta = 0 \in [0, \pi)$) immediately gives both equivalences and the two-or-continuum dichotomy of Theorem~1.2(2)--(3). When $\alpha_i = \rho(g_i)$ for a strictly outer action $\rho : G \to \mathrm{Aut}(Q, \tau_D)$, every double-product factorization of $g$ over $F \le G$ gives an $H^3$-liftable double-product factorization of $\rho \circ g$ with trivial cocycle $u \equiv 1$, while conversely any proper intermediate factor $N < P < M$ corresponds via Theorem~1.3(1) to a $g$-graded factor subalgebra $A = A(P)$ with $1 < \dim_{\mathbb{C}} A < n^2$, for which Theorem~1.3(2) gives $g_{e(s, f, t)} = k_s f c_t$ and $\dim_{\mathbb{C}} A = d^2 |F|$; if $|F| = 1$ then $1 < d^2 < n^2$, so $1 < d < n$, proving that $g$ is not bi-indecomposable. This yields Theorem~1.3(3).
+\end{proof}
+
+\section{Connes Obstruction Dichotomy, Special Regimes, and Resolution of Palcoux's Question}
+
+\subsection{Proof of the Connes $H^3$ obstruction theorem}
+
+\begin{proof}[Proof of Theorem~1.4(3)]
+{\raggedright (\leandecl{connes\_clock\_diagonal\_isMaximal\_iff\_prime}).\par}
+Fix $m \ge 2$ and let $(R_m, \tau_D, \beta_m, u_0)$ be the standard type $\mathrm{II}_1$ factor of Theorem~1.4(2), with $\zeta_m = e^{2\pi i / m}$, $\beta_m^m = \mathrm{Ad}(u_0)$, $\beta_m(u_0) = \zeta_m u_0$, and $\beta_m^j \notin \mathrm{Inn}(R_m)$ for $1 \le j < m$. Put $\alpha_i := \beta_m^i$ ($0 \le i < m$), $N_m := N(R_m; \alpha)$, and $M_m := M_m(R_m)$. Note that $\beta_m^{l m} = \mathrm{Ad}(u_0^l)$ and $\beta_m^a(u_0^b) = \zeta_m^{a b} u_0^b$ for all $a, b, l \in \mathbb{N}$, and $\alpha_i \not\sim_{\mathrm{Out}} \alpha_j$ for $0 \le i < j < m$ (as $\beta_m^{j - i} \notin \mathrm{Inn}(R_m)$). Thus Theorem~1.2(1) implies that $N_m \subseteq M_m$ is a finite-index non-irreducible type $\mathrm{II}_1$ subfactor with commutative $m$-dimensional relative commutant $N_m' \cap M_m \cong \mathbb{C}^m$.
+
+By Theorem~1.2(2)--(3), it suffices to show that $\alpha$ admits a nontrivial $H^3$-liftable double-product factorization if and only if $m$ is composite.
+
+\emph{($\Leftarrow$) Composite $m$:} Let $d > 1$ be the least prime factor of $m$; then $1 < d < m$ and $m' := m / d$ satisfies $m' d = m$. Setting $F = \{1\}$, $\kappa_s = \beta_m^{s d}$ ($0 \le s < m'$), $\gamma_t = \beta_m^t$ ($0 \le t < d$), and $e(s, 1, t) = s d + t$ gives $\alpha_{e(s, 1, t)} = \beta_m^{s d + t} = \kappa_s \circ \gamma_t$, which is a nontrivial $H^3$-liftable double-product factorization (with trivial cocycle on $\{1\}$).
+
+\emph{($\Rightarrow$) Ruling out $|F| \ge 2$ for every $m \ge 2$:} Suppose $(m', d, F, \varphi, u, \kappa, \gamma, e)$ is a nontrivial $H^3$-liftable double-product factorization of $\alpha$, so $m' |F| d = m$ (whence $m', d \ge 1$). We claim that $|F| = 1$. Assume for contradiction that there exists $f \in F \setminus \{1\}$, and conjugate $(\varphi, u)$ by $\kappa_0$ to form the lifted outer cocycle action $\psi_g := \kappa_0 \circ \varphi_g \circ \kappa_0^{-1}$, $u'(g_1, g_2) := \kappa_0(u(g_1, g_2))$. Comparing $\beta_m^{i_1} \sim_{\mathrm{Out}} \kappa_0 \circ \gamma_0$ and $\beta_m^{i_f} \sim_{\mathrm{Out}} \kappa_0 \circ \varphi_f \circ \gamma_0$ (where $i_1 = e(0, 1, 0)$ and $i_f = e(0, f, 0)$) and reducing modulo $m$ via $\beta_m^m = \mathrm{Ad}(u_0)$ yields $\psi_f \sim_{\mathrm{Out}} \beta_m^k$ for $k := (i_f + m - i_1) \bmod m \in \{0, \dots, m - 1\}$, so $\psi_f = \mathrm{Ad}(w) \circ \beta_m^k$ for some $w \in \mathcal{U}(R_m)$. Since $\psi_f \notin \mathrm{Inn}(R_m)$, we have $1 \le k < m$.
+
+Set $g_0 := \gcd(k, m)$, $q := m / g_0$, and $l := k / g_0$. Since $1 \le g_0 \le k < m$, we have $q \ge 2$, $\gcd(l, q) = 1$, and $q k = l m$. We compute the inner generator of $\psi_f^q$ in two independent ways:
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \emph{From $\psi_f = \mathrm{Ad}(w) \circ \beta_m^k$:} Define $W_0 = 1$ and $W_{r+1} = W_r\,\beta_m^{r k}(w) \in \mathcal{U}(R_m)$, so that $\psi_f^r = \mathrm{Ad}(W_r) \circ \beta_m^{r k}$ and $w\,\beta_m^k(W_r) = W_r\,\beta_m^{r k}(w)$ by induction on $r$. Setting $V := W_q u_0^l \in \mathcal{U}(R_m)$ and using $q k = l m$ gives $\psi_f^q = \mathrm{Ad}(V)$ and
+\end{enumerate}
+\[
+\psi_f(V) = w\,\beta_m^k(W_q)\,\beta_m^k(u_0^l)\,w^* = W_q\,\beta_m^{l m}(w)\,(\zeta_m^{k l} u_0^l)\,w^* = \zeta_m^{k l}\,W_q (u_0^l w u_0^{-l}) u_0^l w^* = \zeta_m^{k l}\,V.
+\]
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \emph{From the lifted cocycle $(\psi, u')$:} Define $U_0 = 1$ and $U_{r+1} = U_r\,u'(f^r, f) \in \mathcal{U}(R_m)$, so that $\psi_f^r = \mathrm{Ad}(U_r) \circ \psi_{f^r}$. At $r = q$, comparing with $\psi_f^q = \mathrm{Ad}(V)$ yields $\psi_{f^q} = \mathrm{Ad}(U_q^* V) \in \mathrm{Inn}(R_m)$, which forces $f^q = 1$ by outerness of $\psi$. On the other hand, telescoping the $2$-cocycle identity gives $\psi_f(U_r)\,u'(f, f^r) = U_{r+1}$ for all $r \ge 0$ by induction: the case $r = 0$ is $u'(f, 1) = u'(1, f) = 1$, and
+\end{enumerate}
+\[
+\begin{aligned}
+\psi_f(U_{r+1})\,u'(f, f^{r+1}) &= \psi_f(U_r)\,\psi_f\bigl(u'(f^r, f)\bigr)\,u'(f, f^r f) \\
+&= \psi_f(U_r)\,u'(f, f^r)\,u'(f^{r+1}, f) = U_{r+2}.
+\end{aligned}
+\]
+
+Evaluating at $r = q$ and substituting $f^q = 1$ (so $u'(f, f^q) = 1$ and $U_{q+1} = U_q u'(1, f) = U_q$) gives $\psi_f(U_q) = U_q$.
+
+Since $\mathrm{Ad}(V) = \psi_f^q = \mathrm{Ad}(U_q)$ and $R_m$ is a factor, $U_q^* V \in R_m \cap R_m' = \mathbb{C} \cdot 1$, so $V = \lambda U_q$ for a nonzero scalar $\lambda \in \mathbb{C}$. Therefore $\zeta_m^{k l} V = \psi_f(V) = \lambda \psi_f(U_q) = \lambda U_q = V$, whence $\zeta_m^{k l} = 1$ (as $V \ne 0$). Consequently $m = g_0 q$ divides $k l = g_0 l^2$, so $q \mid l^2$. Since $\gcd(l, q) = 1$, also $\gcd(l^2, q) = 1$, forcing $q = 1$ and contradicting $q \ge 2$.
+
+Thus $|F| = 1$, so nontriviality forces $1 < d < m$ with $m' d = m$, hence $m$ is composite.
+
+\emph{Untwisted contrast:} For $G = \mathbb{Z}/m\mathbb{Z}$ acting strictly outerly on $(R_G, \tau_D)$ via Theorem~1.4(1), the tuple $g_i = i \bmod m$ is injective and admits the tautological double-product factorization over the full group $F = G$ ($m' = d = 1$, $|F| = m \ge 2$), so by Theorems~1.2(1) and 1.3(3) the diagonal subfactor $N(R_G; \rho \circ g) \subseteq M_m(R_G)$ has $N' \cap M \cong \mathbb{C}^m$, is not maximal, and admits an injective $[0, \pi)$-continuum of proper intermediate type $\mathrm{II}_1$ subfactors.
+\end{proof}
+
+\subsection{Special regimes, Sidon families, and resolution of MathOverflow 350820}
+
+\begin{proof}[Proof of Theorem~1.5]
+{\raggedright (\leandecl{diagonal\_two\_biIndecomposable\_iff}, \leandecl{diagonal\_prime\_biIndecomposable\_iff}, \leandecl{composite\_and\_small\_group\_phenomena}, \leandecl{biIndecomposable\_of\_asymmetricSidon}, \leandecl{infinite\_family\_maximal\_nonirreducible\_subfactors}, \leandecl{mathoverflow\_350820}).\par}
+\begin{enumerate}[label=(\arabic*),leftmargin=2.4em]
+\item Fix $g \in G \setminus \{1\}$. If $g^2 = 1$, then $F = \{1, g\} \le G$ has order $2$ and $(1, g)$ factors with $m = d = 1$. Conversely, if $(1, g)$ admits a factorization $g_{e(s, f, t)} = k_s f c_t$ with $m |F| d = 2$ and ($|F| \ge 2$ or $1 < d < 2$), then $|F| = 2$ and $m = d = 1$, so $1 = k_0 f_a c_0$ and $g = k_0 f_b c_0$ with $f_a, f_b \in F$. Then $x := f_a^{-1} f_b = c_0 g c_0^{-1} \in F \setminus \{1\}$; since $|F| = 2$, the three elements $1, x, x^2 \in F$ cannot be distinct, and $x \ne 1$ forces $x^2 = 1$, hence $g^2 = c_0^{-1} x^2 c_0 = 1$.
+\item Let $p$ be prime and $g : \{0, \dots, p-1\} \to G$ injective. If $\mathrm{im}(g) = k_0 F$ for a subgroup $F \le G$ of order $p$, then $m = d = 1$ and $k_0 f$ reindexes $g$ with $|F| = p \ge 2$. Conversely, any nontrivial factorization of $g$ has $m |F| d = p$; primality excludes $1 < d < p$ and forces $|F| = p$, $m = d = 1$, so $\mathrm{im}(g) = \{k_0 f c_0 : f \in F\} = (k_0 c_0) F'$ where $F' = c_0^{-1} F c_0 \le G$ is a subgroup of order $p$. If $G$ has no element of order $p$, no subgroup of order $p$ exists (since any $f \in F' \setminus \{1\}$ satisfies $f^p = 1$ by Lagrange's theorem), so $g$ is bi-indecomposable.
+\item For $v = (0, 1, 2, 4)$ in $\mathbb{Z}$, torsion-freeness forces $|F| = 1$ in any nontrivial factorization, and $1 < d < 4$ with $m d = 4$ forces $m = d = 2$, so $\{0, 1, 2, 4\} = \{a_0 + b_0, a_0 + b_1, a_1 + b_0, a_1 + b_1\}$ as a multiset; summing yields $2(a_0 + a_1 + b_0 + b_1) = 7$, impossible in $\mathbb{Z}$. By contrast, $(0, 1, 2, 3)$ factors as $2 s + t$ for $(s, t) \in \{0, 1\}^2$ ($m = d = 2$, $F = \{0\}$). In $\mathbb{Z}/4\mathbb{Z}$, $(0, 1, 2)$ is injective of prime length $3$, and if $x^3 = 0$ in $\mathbb{Z}/4\mathbb{Z}$ (written multiplicatively, $x^3 = 1$), combining with $x^4 = 1$ gives $x = 1$, so (2) applies. In $S_3$, $g = (\mathrm{id}, (0\,1), (0\,2))$ is injective of prime length $3$; if $\mathrm{im}(g) = k_0 F$ with $|F| = 3$, then $k_0^{-1} \in F$ (from $\mathrm{id} \in k_0 F$) and therefore $(0\,1) = k_0^{-1} (k_0 \cdot (0\,1)) \in F$, contradicting $(0\,1)^2 = \mathrm{id}$ and $(0\,1)^3 = \mathrm{id}$ (which would give $(0\,1) = \mathrm{id}$). Finally, let $p \ge 5$ be prime and $g : \{0, \dots, p-2\} \to \mathbb{Z}/p\mathbb{Z}$ injective. Its image omits a unique element $a_0 \in \mathbb{Z}/p\mathbb{Z}$. Since $p$ is odd, $d := (p - 1)/2$ satisfies $2 d = p - 1$ and $1 < d < p - 1$, and as $(s, t)$ runs over $\{0, 1\} \times \{0, \dots, d-1\}$ the integers $1 + d s + t$ run bijectively over $\{1, \dots, p-1\}$; hence $g$ factors as $(a_0 + 1 + d s) + t$ with $m = 2$, $F = \{0\}$, and $d = (p - 1)/2$.
+\item Suppose $g : \{0, \dots, n-1\} \to G$ ($n \ge 1$) is asymmetric Sidon, and suppose for contradiction that $g_{e(s, f, t)} = k_s f c_t$ with $m |F| d = n$ (so $m, d \ge 1$) and ($|F| \ge 2$ or $1 < d < n$). If $|F| \ge 2$, choose $f \in F \setminus \{1\}$ and compare $a_1 = e(0, 1, 0)$, $a_2 = e(0, f, 0) = b_1$, $b_2 = e(0, f^2, 0)$: then $g_{a_1}^{-1} g_{a_2} = c_0^{-1} f c_0 = g_{b_1}^{-1} g_{b_2}$, whereas $a_1 \ne a_2$ and $a_1 \ne b_1$, contradicting the asymmetric Sidon property. If $|F| = 1$ and $1 < d < n$, then $m = n / d \ge 2$ and $d \ge 2$; setting $a_1 = e(0, 1, 0)$, $a_2 = e(0, 1, 1)$, $b_1 = e(1, 1, 0)$, $b_2 = e(1, 1, 1)$ gives $g_{a_1}^{-1} g_{a_2} = c_0^{-1} c_1 = g_{b_1}^{-1} g_{b_2}$ with $a_1 \ne a_2$ and $a_1 \ne b_1$, again a contradiction.
+\end{enumerate}
+Now fix $n \ge 3$ and define $g_i := (2^i - 1) \bmod 2^n$ in the additive group $\mathbb{Z}/2^n\mathbb{Z}$ ($0 \le i < n$). Note that $0 \le 2^i - 1 \le 2^{n-1} - 1$, so for any $a_1, a_2, b_1, b_2 \in \{0, \dots, n-1\}$, both $(2^{a_2} - 1) + (2^{b_1} - 1)$ and $(2^{b_2} - 1) + (2^{a_1} - 1)$ lie strictly in $[0, 2^n - 2]$. Hence $g_{a_2} - g_{a_1} = g_{b_2} - g_{b_1}$ in $\mathbb{Z}/2^n\mathbb{Z}$ lifts to the exact integer identity $2^{a_2} + 2^{b_1} = 2^{b_2} + 2^{a_1}$. Dividing out $2^{\min(a_2, b_1, b_2, a_1)}$ and comparing parity forces the unordered pairs $\{a_2, b_1\}$ and $\{b_2, a_1\}$ to coincide, i.e., $a_1 = b_1$ or $a_1 = a_2$. Thus $g$ is asymmetric Sidon (hence bi-indecomposable) and injective. Letting $\rho : G \to \mathrm{Aut}(R_G, \tau_D)$ be the strictly outer Bernoulli action of $G = \mathbb{Z}/2^n\mathbb{Z}$ from Theorem~1.4(1), strict outerness and injectivity of $g$ imply $\rho(g_i) \not\sim_{\mathrm{Out}} \rho(g_j)$ for $i \ne j$. By Theorem~1.2(1) and Theorem~1.3(3), $N = N(R_G; \rho \circ g) \subseteq M = M_n(R_G)$ is a finite-index type $\mathrm{II}_1$ subfactor (with Pimsner--Popa constant $n^{-2}$ and Jones index $n^2$; moreover finite depth since $G$ is finite) that is maximal, non-irreducible, and has commutative relative commutant $N' \cap M \cong \mathbb{C}^n$ of exact complex dimension $n$. Specializing to $n = 3$ gives $\dim_{\mathbb{C}}(N' \cap M) = 3 > 2$, answering~\cite{palcoux2020} affirmatively.
+\end{proof}
+
+\subsection{Census of maximal diagonal subfactors over small finite groups}
+
+To illustrate the combinatorial landscape governed by Theorem~1.3(3) and Theorem~1.5, Table~\ref{tab:small-groups} counts, among all $\binom{|G| - 1}{n - 1}$ subsets $S \subseteq G$ of cardinality $n$ containing the identity element $1_G$, how many are bi-indecomposable (and thus yield maximal non-irreducible subfactors of index $n^2$ with commutative relative commutant $N' \cap M \cong \mathbb{C}^n$).
+
+\begin{table}[htbp]
+\centering
+\caption{Counts $M(G, n) / \binom{|G| - 1}{n - 1}$ of bi-indecomposable normalized $n$-subsets $1 \in S \subseteq G$ among all normalized $n$-subsets for groups of order $3 \le |G| \le 8$ and $2 \le n \le 8$.}
+\label{tab:small-groups}
+\small
+\begin{tabular}{@{}lccccccc@{}}
+\toprule
+Group $G$ & $n = 2$ & $n = 3$ & $n = 4$ & $n = 5$ & $n = 6$ & $n = 7$ & $n = 8$ \\
+\midrule
+$\mathbb{Z}/3\mathbb{Z}$ & $2/2$ & $0/1$ & --- & --- & --- & --- & --- \\
+$\mathbb{Z}/4\mathbb{Z}$ & $2/3$ & $3/3$ & $0/1$ & --- & --- & --- & --- \\
+$\mathbb{Z}/5\mathbb{Z}$ & $4/4$ & $6/6$ & $0/4$ & $0/1$ & --- & --- & --- \\
+$\mathbb{Z}/6\mathbb{Z}$ & $4/5$ & $9/10$ & $4/10$ & $5/5$ & $0/1$ & --- & --- \\
+$S_3$ & $2/5$ & $9/10$ & $4/10$ & $5/5$ & $0/1$ & --- & --- \\
+$\mathbb{Z}/7\mathbb{Z}$ & $6/6$ & $15/15$ & $8/20$ & $15/15$ & $0/6$ & $0/1$ & --- \\
+$\mathbb{Z}/8\mathbb{Z}$ & $6/7$ & $21/21$ & $20/35$ & $35/35$ & $0/21$ & $7/7$ & $0/1$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Three features of Table~\ref{tab:small-groups} deserve note: (i) the minimal finite group supporting a maximal obstruction-free diagonal subfactor with $n \ge 3$ is $\mathbb{Z}/4\mathbb{Z}$ (order $4$, index $9$, representative $\{0, 1, 2\}$), while the minimal non-abelian example is $S_3$ (order $6$, index $9$, representative $\{\mathrm{id}, (0\,1), (0\,2)\}$, where the single failure among the $10$ triples containing $\mathrm{id}$ is the alternating subgroup $A_3$); (ii) the entries $0 / 4$ for $(\mathbb{Z}/5\mathbb{Z}, n = 4)$ and $0 / 6$ for $(\mathbb{Z}/7\mathbb{Z}, n = 6)$ are the first two instances of the general prime-$(p - 1)$ vanishing in Theorem~1.5(3), and even $(\mathbb{Z}/8\mathbb{Z}, n = 6)$ vanishes identically ($0 / 21$); and (iii) at composite $n = 4$, maximal finite-depth diagonal subfactors first appear at $|G| = 6$ (both $\mathbb{Z}/6\mathbb{Z}$, e.g. $\{0, 1, 2, 4\}$, and $S_3$, where $4$ of the $10$ quadruples are bi-indecomposable).
+
+\section{Concluding Remarks and Lean 4 Formalization}
+
+\begin{enumerate}[label=\arabic*.,leftmargin=2.2em]
+\item \emph{Finite depth versus infinite depth and hyperfiniteness.} Because our Bernoulli and star clock factors $R_G$ and $R_m$ are inductive limits of finite-dimensional twisted group algebras whenever $G$ is countable (and in particular whenever $G$ is finite or $G = \mathbb{Z}$), all resulting maximal subfactors in Theorems~1.4(3) and 1.5 can be taken inside the unique separable hyperfinite type $\mathrm{II}_1$ factor $R$~\cite{connes1976}. Finite groups (such as $\mathbb{Z}/4\mathbb{Z}$, $S_3$, and $\mathbb{Z}/2^n\mathbb{Z}$ for all $n \ge 3$, as well as the obstructed prime-period clock subfactors $N_p \subseteq M_p(R_p)$) provide finite-depth (hence amenable~\cite{popa1994}) maximal non-irreducible subfactors, while torsion-free or infinite groups (such as $\mathbb{Z}$ with any injective $p$-tuple or $(0, 1, 2, 4)$, and free groups $F_r$) provide infinite-depth maximal non-irreducible subfactors of every prime-square and composite-square index $n^2 \ge 9$.
+\item \emph{Absence of finite intermediate lattices of size $\ge 3$.} Whereas irreducible finite-index subfactors always have finite intermediate lattices~\cite{bakshi2019,watatani1996}, Theorem~1.2(3) shows that no Popa diagonal subfactor $N(Q; \alpha) \subseteq M_n(Q)$ ($n \ge 2$) ever has $3 \le |\mathcal{L}(N \subseteq M)| < \infty$: the existence of even a single proper intermediate factor forces a continuum of proper intermediate type $\mathrm{II}_1$ subfactors inside the ambient inclusion, obtained by continuous unitary phase rotation inside $N' \cap M$.
+\item \emph{Formal verification in Lean 4.} Every definition, lemma, proposition, and theorem of this paper is formalized and mechanically verified from first principles in Lean 4 in a single self-contained module \leandecl{Mathoverflow350820.lean} using only the five Mathlib imports:
+\begin{itemize}[leftmargin=1.6em]
+\item \leandecl{Mathlib.Analysis.CStarAlgebra.ContinuousFunctionalCalculus.Basic},
+\item \leandecl{Mathlib.Analysis.CStarAlgebra.ContinuousLinearMap},
+\item \leandecl{Mathlib.Analysis.InnerProductSpace.Positive},
+\item \leandecl{Mathlib.Analysis.InnerProductSpace.l2Space},
+\item \leandecl{Mathlib.Analysis.VonNeumannAlgebra.Basic}.
+\end{itemize} Every theorem compiles with zero warnings and depends solely on the three standard axioms \leandecl{propext}, \leandecl{Classical.choice}, and \leandecl{Quot.sound}. Table~\ref{tab:lean-decls} records the correspondence between the results of the paper and the exported declarations in the namespace \leandecl{Mathoverflow350820} with exact line numbers in \leandecl{Mathoverflow350820.lean}.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{All $57$ public declarations ($40$ definitions and $17$ exported theorems) in \leandecl{Mathoverflow350820.lean} with exact line numbers.}
+\label{tab:lean-decls}
+\footnotesize
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{4.55in}r@{}}
+\toprule
+Public declarations (namespace \leandecl{Mathoverflow350820}) & Lines \\
+\midrule
+\leandecl{OpLe}, \leandecl{IsFactor}, \leandecl{IsFaithfulNormalTracialState}, \leandecl{IsII1Factor} & \texttt{\#L255}--\texttt{\#L283} \\
+\leandecl{IsTraceConditionalExpectation}, \leandecl{HasFinitePimsnerPopaIndex} & \texttt{\#L290}--\texttt{\#L300} \\
+\leandecl{relCommutant}, \leandecl{IsIrreducibleSubfactor}, \leandecl{IsCommutativeRelCommutant}, \leandecl{IsMaximalSubfactor} & \texttt{\#L307}--\texttt{\#L320} \\
+\leandecl{StandardTracialData}, \leandecl{StandardTracialData.trace} & \texttt{\#L326}--\texttt{\#L347} \\
+\leandecl{VNAAut}, \leandecl{IsTracePreservingAut}, \leandecl{IsInnerAut}, \leandecl{SameOutClass}, \leandecl{IsOuterAction} & \texttt{\#L1272}--\texttt{\#L1296} \\
+\leandecl{bernoulli\_ii1\_outer\_action} & \texttt{\#L2746} \\
+\leandecl{connes\_clock\_factor\_properties} & \texttt{\#L2756} \\
+\leandecl{vnaGenerate}, \leandecl{MatrixHilbert}, \leandecl{matProj}, \leandecl{matIncl}, \leandecl{matEntry}, \leandecl{matOfBlocks} & \texttt{\#L2844}--\texttt{\#L2937} \\
+\leandecl{constDiag}, \leandecl{scalarMat}, \leandecl{scalarMat\_isStarAlgHom} & \texttt{\#L2994}--\texttt{\#L3037} \\
+\leandecl{vnaCommutantSet}, \leandecl{matrixVNA}, \leandecl{matrixTrace}, \leandecl{matrixVNA\_isII1Factor} & \texttt{\#L3076}--\texttt{\#L3328} \\
+\leandecl{diagEmbed}, \leandecl{diagonalSubfactor}, \leandecl{diagonalSubfactor\_basic} & \texttt{\#L3362}--\texttt{\#L3538} \\
+\leandecl{gradedPart}, \leandecl{IsGradedStarSubalgebra}, \leandecl{IsGradedFactorSubalgebra}, \leandecl{gradedOfIntermed}, \leandecl{intermedOfGraded} & \texttt{\#L3600}--\texttt{\#L3641} \\
+\leandecl{diagonal\_galois\_correspondence} & \texttt{\#L3881} \\
+\leandecl{HasDoubleProductFactorization}, \leandecl{IsBiIndecomposable}, \leandecl{IsLiftedCocycleAction}, \leandecl{HasLiftableDoubleProduct} & \texttt{\#L3952}--\texttt{\#L3985} \\
+\leandecl{graded\_factor\_structure} & \texttt{\#L4407} \\
+\leandecl{general\_diagonal\_dichotomy} & \texttt{\#L5936} \\
+\leandecl{diagonal\_isMaximal\_iff\_biIndecomposable} & \texttt{\#L5972} \\
+\leandecl{diagonal\_intermediate\_two\_or\_continuum} & \texttt{\#L6005} \\
+\leandecl{connes\_clock\_diagonal\_isMaximal\_iff\_prime} & \texttt{\#L6197} \\
+\leandecl{diagonal\_two\_biIndecomposable\_iff} & \texttt{\#L6240} \\
+\leandecl{diagonal\_prime\_biIndecomposable\_iff} & \texttt{\#L6293} \\
+\leandecl{IsAsymmetricSidon}, \leandecl{biIndecomposable\_of\_asymmetricSidon} & \texttt{\#L6357}--\texttt{\#L6360} \\
+\leandecl{composite\_and\_small\_group\_phenomena} & \texttt{\#L6426} \\
+\leandecl{infinite\_family\_maximal\_nonirreducible\_subfactors} & \texttt{\#L6548} \\
+\leandecl{mathoverflow\_350820} & \texttt{\#L6569} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{thebibliography}{18}
+
+\bibitem{bakshi2019}
+K.~C. Bakshi, S.~Das, Z.~Liu, and Y.~Ren, \emph{An angle between intermediate subfactors and its rigidity}, Trans. Amer. Math. Soc. \textbf{371} (2019), no.~8, 5973--5991. \url{https://doi.org/10.1090/tran/7738}
+
+\bibitem{bisch1994}
+D.~Bisch, \emph{A note on intermediate subfactors}, Pacific J. Math. \textbf{163} (1994), no.~2, 201--216. \url{https://doi.org/10.2140/pjm.1994.163.201}
+
+\bibitem{bischdasghosh2010}
+D.~Bisch, P.~Das, and S.~K. Ghosh, \emph{The planar algebra of diagonal subfactors}, in \emph{Quanta of Maths}, Clay Math. Proc., vol.~11, Amer. Math. Soc., Providence, RI, 2010, pp.~23--47. \url{https://arxiv.org/abs/0811.1084}
+
+\bibitem{bischhaagerup1996}
+D.~Bisch and U.~Haagerup, \emph{Composition of subfactors: new examples of infinite depth subfactors}, Ann. Sci. Ecole Norm. Sup.~(4) \textbf{29} (1996), no.~3, 329--383. \url{https://doi.org/10.24033/asens.1742}
+
+\bibitem{connes1976}
+A.~Connes, \emph{Classification of injective factors. Cases $\mathrm{II}_1$, $\mathrm{II}_\infty$, $\mathrm{III}_\lambda$, $\lambda \ne 1$}, Ann. of Math.~(2) \textbf{104} (1976), no.~1, 73--115. \url{https://doi.org/10.2307/1971057}
+
+\bibitem{connes1977}
+A.~Connes, \emph{Periodic automorphisms of the hyperfinite factor of type $\mathrm{II}_1$}, Acta Sci. Math. (Szeged) \textbf{39} (1977), no.~1--2, 39--66.
+
+\bibitem{grossmanjones2007}
+P.~Grossman and V.~F.~R. Jones, \emph{Intermediate subfactors with no extra structure}, J. Amer. Math. Soc. \textbf{20} (2007), no.~1, 219--265. \url{https://doi.org/10.1090/S0894-0347-06-00531-5}
+
+\bibitem{jones1980}
+V.~F.~R. Jones, \emph{Actions of finite groups on the hyperfinite type $\mathrm{II}_1$ factor}, Mem. Amer. Math. Soc. \textbf{28} (1980), no.~237. \url{https://doi.org/10.1090/memo/0237}
+
+\bibitem{jones1983}
+V.~F.~R. Jones, \emph{Index for subfactors}, Invent. Math. \textbf{72} (1983), no.~1, 1--25. \url{https://doi.org/10.1007/BF01389127}
+
+\bibitem{kallman1969}
+R.~R. Kallman, \emph{A generalization of free action}, Duke Math. J. \textbf{36} (1969), no.~4, 781--789. \url{https://doi.org/10.1215/S0012-7094-69-03693-X}
+
+\bibitem{kleppner1962}
+A.~Kleppner, \emph{The structure of some induced representations}, Duke Math. J. \textbf{29} (1962), no.~4, 555--572. \url{https://doi.org/10.1215/S0012-7094-62-02956-3}
+
+\bibitem{palcoux2020}
+Sebastien Palcoux, \emph{Is there a non-irreducible maximal subfactor other than two-sided TLJ?}, MathOverflow question 350820, January 20, 2020. \url{https://mathoverflow.net/questions/350820}
+
+\bibitem{pimsnerpopa1986}
+M.~Pimsner and S.~Popa, \emph{Entropy and index for subfactors}, Ann. Sci. Ecole Norm. Sup.~(4) \textbf{19} (1986), no.~1, 57--106. \url{https://doi.org/10.24033/asens.1504}
+
+\bibitem{popa1990}
+S.~Popa, \emph{Classification of subfactors: the reduction to commuting squares}, Invent. Math. \textbf{101} (1990), no.~1, 19--43. \url{https://doi.org/10.1007/BF01231494}
+
+\bibitem{popa1994}
+S.~Popa, \emph{Classification of amenable subfactors of type $\mathrm{II}$}, Acta Math. \textbf{172} (1994), no.~2, 163--255. \url{https://doi.org/10.1007/BF02392646}
+
+\bibitem{takesaki1972}
+M.~Takesaki, \emph{Conditional expectations in von Neumann algebras}, J. Funct. Anal. \textbf{9} (1972), no.~3, 306--321. \url{https://doi.org/10.1016/0022-1236(72)90004-3}
+
+\bibitem{teruyawatatani1997}
+T.~Teruya and Y.~Watatani, \emph{Lattices of intermediate subfactors for type $\mathrm{III}$ factors}, Arch. Math. (Basel) \textbf{68} (1997), no.~6, 454--463. \url{https://doi.org/10.1007/s000130050078}
+
+\bibitem{watatani1996}
+Y.~Watatani, \emph{Lattices of intermediate subfactors}, J. Funct. Anal. \textbf{140} (1996), no.~2, 312--334. \url{https://doi.org/10.1006/jfan.1996.0110}
+
+\end{thebibliography}
+
+\end{document}
