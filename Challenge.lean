@@ -8,6 +8,8 @@ public import Mathlib.Analysis.VonNeumannAlgebra.Basic
 
 @[expose] public section
 
+set_option maxSynthPendingDepth 3
+
 universe u v
 
 namespace Mathoverflow350820

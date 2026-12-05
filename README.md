@@ -61,6 +61,10 @@ lake exe cache get
 lake build
 ```
 
+## Submission
+
+Palomar registry submission form: https://submit.palomar-registry.org/
+
 ## License
 
 Apache-2.0 (see `LICENSE`).
